@@ -18,7 +18,7 @@ import collections
 import asyncio
 import sys
 # Set up logging and constants
-VERSION = "WinCurl 3, build 129.1"
+VERSION = "WinCurl 3, build 130: Project Grinch"
 
 TRANSLATIONS = {
     'fr': {
@@ -29,6 +29,8 @@ TRANSLATIONS = {
         "OPTIONS": "OPTIONS",
         "BACK": "RETOUR",
         "BACK TO MENU": "RETOUR AU MENU",
+        "BROWSE SERVERS": "PARCOURIR LES SALONS",
+        "CANCEL": "ANNULER",
         "CHALLENGES COMPLETED!": "DÉFIS TERMINÉS !",
         "CONGRATULATIONS!": "FÉLICITATIONS !",
         "CONTINUE": "CONTINUER",
@@ -42,14 +44,19 @@ TRANSLATIONS = {
         "JOIN": "REJOINDRE",
         "LEADERBOARDS": "CLASSEMENTS",
         "LOADING...": "CHARGEMENT...",
+        "Loading...": "Chargement...",
+        "No active rooms found.": "Aucun salon actif trouvé.",
         "Outer Ring: ": "Cercle extérieur : ",
         "PAUSED": "PAUSE",
         "Press ENTER to connect | ESC to cancel": "Appuyez sur ENTRÉE pour vous connecter | ÉCHAP pour annuler",
+        "Press ENTER to join | ESC to cancel": "Appuyez sur ENTRÉE pour rejoindre | ÉCHAP pour annuler",
         "QUIT TO MENU": "QUITTER VERS LE MENU",
         "RED": "ROUG",
+        "REFRESH": "ACTUALISER",
         "SAVE & QUIT": "SAUVEGARDER & QUITTER",
         "SELECT CHALLENGE": "SÉLECTIONNER UN DÉFI",
         "SELECT SAVE SLOT": "SÉLECTIONNER UN EMPLACEMENT",
+        "SERVER BROWSER": "NAVIGATEUR DE SALONS",
         "SKIP REPLAY": "PASSER LE RALENTI",
         "STORY PROGRESS": "PROGRESSION DE L'HISTOIRE",
         "TEAM": "ÉQUIPE",
@@ -1834,8 +1841,9 @@ class Crowd:
             
         surface.blits(blit_seq)
 
-# --- BUILD 129: Holiday Pack helpers (pure procedural vector draws, no bitmaps) ---
+# --- BUILD 129/130: Holiday Pack helpers (pure procedural vector draws, no bitmaps) ---
 XMAS_COLORS = [(255, 45, 45), (40, 230, 90), (70, 140, 255), (255, 205, 40), (255, 110, 220)]
+GRINCH_COLORS = [(40, 230, 90), (235, 45, 50), (110, 250, 95), (255, 210, 55), (28, 190, 70)]
 HOLIDAY_DLC_MODES = ["OFF", "SANTA HAT", "CANDY CANE ROCKS", "SNOWFALL", "FULL SANTA"]
 
 
@@ -1861,15 +1869,16 @@ def draw_xmas_bulb(surface, x, y, color, lit=True, scale=1.0):
         pygame.draw.ellipse(surface, (255, 255, 255), (x - bw // 4, y + 4, max(2, bw // 3), max(3, bh // 3)))
 
 
-def draw_light_garland(surface, x0, x1, y, sag, count, t, phase=0, scale=1.0):
+def draw_light_garland(surface, x0, x1, y, sag, count, t, phase=0, scale=1.0, colors=None):
     """A sagging string of lights between (x0, y) and (x1, y)."""
+    palette = colors or XMAS_COLORS
     pts = []
     for i in range(count + 1):
         p = i / count
         pts.append((x0 + (x1 - x0) * p, y + sag * 4 * p * (1 - p)))
     pygame.draw.lines(surface, (20, 50, 25), False, pts, 3)
     for i, (px, py) in enumerate(pts[1:-1], start=1):
-        col = XMAS_COLORS[(i + phase) % len(XMAS_COLORS)]
+        col = palette[(i + phase) % len(palette)]
         lit = math.sin(t * 3.0 + i * 1.7 + phase) > -0.4
         draw_xmas_bulb(surface, px, py, col, lit, scale)
 
@@ -1937,19 +1946,27 @@ class PresentBox:
         x0 = int(cx - W // 2 + shake)
         y0 = int(top)
         rib_w = max(8, int(40 * (W / cls.W)))
-        pygame.draw.rect(surface, cls._fade_col((175, 22, 36), fade), (x0, y0, W, H), border_radius=10)
-        pygame.draw.rect(surface, cls._fade_col((140, 16, 28), fade), (x0, y0 + H // 2, W, H - H // 2), border_bottom_left_radius=10, border_bottom_right_radius=10)
-        # Golden ribbon
-        pygame.draw.rect(surface, cls._fade_col((250, 205, 60), fade), (int(cx + shake) - rib_w // 2, y0, rib_w, H))
-        pygame.draw.rect(surface, cls._fade_col((255, 235, 140), fade), (int(cx + shake) - rib_w // 2, y0, max(2, rib_w // 5), H))
-        # Gold snowflake dots
-        dot_col = cls._fade_col((255, 220, 120), fade)
-        for i in range(10):
-            px = x0 + 20 + ((37 * i * 7) % max(1, W - 40))
-            py = y0 + 20 + ((53 * i * 3) % max(1, H - 40))
+        # Build 130 (Project Grinch): lush emerald/Grinch green wrapping paper with festive red ribbon
+        pygame.draw.rect(surface, cls._fade_col((34, 152, 58), fade), (x0, y0, W, H), border_radius=10)
+        pygame.draw.rect(surface, cls._fade_col((22, 112, 42), fade), (x0, y0 + H // 2, W, H - H // 2), border_bottom_left_radius=10, border_bottom_right_radius=10)
+        # Subtle festive red side trim bands near bottom edge
+        trim_h = max(4, int(10 * (H / cls.H)))
+        pygame.draw.rect(surface, cls._fade_col((175, 24, 38), fade), (x0 + 4, y0 + H - trim_h - 4, W - 8, trim_h), border_radius=4)
+        # Festive crimson red vertical ribbon with bright highlight & thin gold edge
+        rx = int(cx + shake) - rib_w // 2
+        pygame.draw.rect(surface, cls._fade_col((250, 205, 65), fade), (rx - 2, y0, rib_w + 4, H))
+        pygame.draw.rect(surface, cls._fade_col((210, 30, 44), fade), (rx, y0, rib_w, H))
+        pygame.draw.rect(surface, cls._fade_col((245, 90, 98), fade), (rx, y0, max(2, rib_w // 5), H))
+        # Grinch-lime and crimson snowflake dots spread evenly across both halves
+        dot_green = cls._fade_col((125, 248, 115), fade)
+        dot_red = cls._fade_col((235, 55, 65), fade)
+        for i in range(14):
+            px = x0 + 22 + ((89 * i + 23) % max(1, W - 44))
+            py = y0 + 18 + ((67 * i + 17) % max(1, H - 46))
             if abs(px - (cx + shake)) > rib_w:
-                pygame.draw.circle(surface, dot_col, (int(px), int(py)), max(1, int(3 * fade)))
-        pygame.draw.rect(surface, cls._fade_col((90, 5, 15), fade), (x0, y0, W, H), 3, border_radius=10)
+                dot_col = dot_red if i % 3 == 0 else dot_green
+                pygame.draw.circle(surface, dot_col, (int(px), int(py)), max(1, int(3.5 * fade)))
+        pygame.draw.rect(surface, cls._fade_col((10, 62, 22), fade), (x0, y0, W, H), 3, border_radius=10)
 
     @classmethod
     def draw_lid(cls, surface, cx, cy, angle_deg=0.0, fade=1.0):
@@ -1963,16 +1980,18 @@ class PresentBox:
         hw, hh = LW / 2.0, LH / 2.0
         lid_pts = rot([(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)])
         hl_pts = rot([(-hw + 5, -hh + 4), (hw - 5, -hh + 4), (hw - 5, -hh + 14), (-hw + 5, -hh + 14)])
-        rib_pts = rot([(-21, -hh), (21, -hh), (21, hh), (-21, hh)])
-        pygame.draw.polygon(surface, cls._fade_col((220, 35, 50), fade), lid_pts)
-        pygame.draw.polygon(surface, cls._fade_col((245, 75, 85), fade), hl_pts)
-        pygame.draw.polygon(surface, cls._fade_col((250, 205, 60), fade), rib_pts)
-        pygame.draw.polygon(surface, cls._fade_col((90, 5, 15), fade), lid_pts, 3)
+        rib_trim_pts = rot([(-23, -hh), (23, -hh), (23, hh), (-23, hh)])
+        rib_pts = rot([(-20, -hh), (20, -hh), (20, hh), (-20, hh)])
+        pygame.draw.polygon(surface, cls._fade_col((44, 178, 70), fade), lid_pts)
+        pygame.draw.polygon(surface, cls._fade_col((86, 215, 108), fade), hl_pts)
+        pygame.draw.polygon(surface, cls._fade_col((250, 205, 65), fade), rib_trim_pts)
+        pygame.draw.polygon(surface, cls._fade_col((210, 30, 44), fade), rib_pts)
+        pygame.draw.polygon(surface, cls._fade_col((10, 62, 22), fade), lid_pts, 3)
 
-        # Bow loops + center knot rotated with the lid
-        bow_dark = cls._fade_col((200, 150, 30), fade)
-        bow_gold = cls._fade_col((250, 205, 60), fade)
-        bow_hi = cls._fade_col((255, 230, 120), fade)
+        # Festive red bow loops + center knot rotated with the lid
+        bow_dark = cls._fade_col((155, 18, 30), fade)
+        bow_red = cls._fade_col((225, 38, 52), fade)
+        bow_hi = cls._fade_col((255, 115, 120), fade)
         for sx in (-1, 1):
             loop_pts = []
             for a_i in range(12):
@@ -1982,7 +2001,7 @@ class PresentBox:
                 loop_pts.append((lx, ly))
             pygame.draw.polygon(surface, bow_dark, rot(loop_pts))
             inner_pts = [(px * 0.8 + sx * 6, py * 0.8 - hh * 0.2 - 3) for px, py in loop_pts]
-            pygame.draw.polygon(surface, bow_gold, rot(inner_pts))
+            pygame.draw.polygon(surface, bow_red, rot(inner_pts))
         knot = rot([(0, -hh - 2)])[0]
         pygame.draw.circle(surface, bow_hi, (int(knot[0]), int(knot[1])), 15)
         pygame.draw.circle(surface, bow_dark, (int(knot[0]), int(knot[1])), 15, 2)
@@ -2048,8 +2067,8 @@ class ThreeDStone:
             surface.blit(self.cached_surf, (bx - 300, by - 310))
             return
 
-        # BUILD 129: The rock bursts out of a procedural Christmas present above the menu buttons
-        box_cx, box_top = center_x, center_y - 10  # 290..460 on BASE_HEIGHT=1800, below STATUS (210) & above Story Mode (480)
+        # BUILD 130 (Project Grinch): The rock bursts out of a green & red Christmas present above the menu buttons
+        box_cx, box_top = center_x, center_y + 2  # sits cleanly below STATUS & above Story Mode (420)
         shake = 0
         if 0.15 < intro_t < 0.78:
             shake = int(math.sin(intro_t * 48) * 9 * min(1.0, (intro_t - 0.15) * 3))
@@ -2081,16 +2100,16 @@ class ThreeDStone:
                 lcy = (box_top - 10) - 340 * p + 420 * p * p
                 PresentBox.draw_lid(surface, lcx, lcy, angle_deg=-p * 155, fade=1.0 - p)
 
-        # Confetti / sparkle burst
+        # Confetti / sparkle burst (Build 130 Project Grinch green & red palette)
         if 0.75 < intro_t < 2.25:
             q = (intro_t - 0.75) / 1.5
-            rng = random.Random(129)
-            for i in range(40):
+            rng = random.Random(130)
+            for i in range(44):
                 ang = rng.uniform(math.pi * 1.1, math.pi * 1.9)
                 spd = rng.uniform(220, 560)
                 px = box_cx + math.cos(ang) * spd * q
                 py = box_top + math.sin(ang) * spd * q + 420 * q * q
-                col = lerp_color((10, 12, 16), XMAS_COLORS[i % len(XMAS_COLORS)], 1.0 - q)
+                col = lerp_color((10, 12, 16), GRINCH_COLORS[i % len(GRINCH_COLORS)], 1.0 - q)
                 r = max(1, int(6 * (1 - q)))
                 pygame.draw.circle(surface, col, (int(px), int(py)), r)
 
@@ -3045,12 +3064,13 @@ class WinCurl3:
         # Render at exactly 2x scale (210) to bypass SDL_ttf hinting clipping bugs on the top edge of letters like "C".
         ss_font = CachedFont(pygame.font.Font(None, 240))
         ss_white = ss_font.render(t_text, True, WHITE)
-        ss_purple = ss_font.render(t_text, True, (80, 20, 140))
+        # Build 130 (Project Grinch): festive pine-green title outline
+        ss_outline = ss_font.render(t_text, True, (18, 125, 48))
 
         # Smoothscale down by exactly half to get a pristine, unclipped 105-point title
         target_size = (ss_white.get_width() // 2, ss_white.get_height() // 2)
         self.title_base = pygame.transform.smoothscale(ss_white, target_size)
-        self.title_shadow = pygame.transform.smoothscale(ss_purple, target_size)
+        self.title_shadow = pygame.transform.smoothscale(ss_outline, target_size)
 
         # Pre-render the thick 36-sample rounded outline so we don't kill the FPS doing 36 blits per frame!
         outline_size = 7
@@ -3155,9 +3175,24 @@ class WinCurl3:
 
         try:
             allowed = [pygame.QUIT, pygame.KEYDOWN, pygame.KEYUP, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION]
-            for attr in ["FINGERDOWN", "FINGERUP", "FINGERMOTION", "WINDOWRESIZED", "WINDOWEXPOSED", "TEXTINPUT"]:
+            for attr in [
+                "FINGERDOWN",
+                "FINGERUP",
+                "FINGERMOTION",
+                "WINDOWRESIZED",
+                "WINDOWEXPOSED",
+                "VIDEORESIZE",
+                "TEXTINPUT",
+                "TEXTEDITING",
+                "MOUSEWHEEL",
+                "JOYHATMOTION",
+                "JOYAXISMOTION",
+                "JOYBUTTONDOWN",
+            ]:
                 if hasattr(pygame, attr):
                     allowed.append(getattr(pygame, attr))
+            if hasattr(pygame, "USEREVENT"):
+                allowed.append(pygame.USEREVENT + 1)
             pygame.event.set_allowed(allowed)
         except:
             pass
@@ -3406,14 +3441,13 @@ class WinCurl3:
             self.save_progress()
         self.typing_target = target
         self.typing_composition = ""
-        if IS_ANDROID:
-            try:
-                if target is not None:
-                    pygame.key.start_text_input()
-                else:
-                    pygame.key.stop_text_input()
-            except:
-                pass
+        try:
+            if target is not None:
+                pygame.key.start_text_input()
+            else:
+                pygame.key.stop_text_input()
+        except:
+            pass
 
     def toggle_fullscreen(self):
         self.is_fullscreen = not self.is_fullscreen
@@ -4087,6 +4121,7 @@ class WinCurl3:
             if getattr(self, "game_mode", None) in ["HOST", "JOIN"]:
                 my_score = r_tot if getattr(self, "preferred_color", 0) == 0 else y_tot
                 self.post_score(getattr(self, "username", "Player"), my_score)
+                self.net.close()
 
             if getattr(self, "game_mode", None) == "STORY":
                 if r_tot > y_tot:
@@ -4177,16 +4212,24 @@ class WinCurl3:
                     self.audio.play_click()
                     new_target = None
                     if b["id"] == "local":
+                        if getattr(self.net, "running", False) or getattr(self.net, "connecting", False):
+                            self.net.close()
                         self.game_mode = "LOCAL"
                         self.slot_intention = "local"
                         self.app_state = "SAVE_SLOTS"
                     elif b["id"] == "bot":
+                        if getattr(self.net, "running", False) or getattr(self.net, "connecting", False):
+                            self.net.close()
                         self.game_mode = "BOT"
                         self.slot_intention = "bot"
                         self.app_state = "SAVE_SLOTS"
                     elif b["id"] == "chal":
+                        if getattr(self.net, "running", False) or getattr(self.net, "connecting", False):
+                            self.net.close()
                         self.app_state = "CHALLENGE_MENU"
                     elif b["id"] == "story":
+                        if getattr(self.net, "running", False) or getattr(self.net, "connecting", False):
+                            self.net.close()
                         self.game_mode = "STORY"
                         self.slot_intention = "story"
                         self.app_state = "SAVE_SLOTS"
@@ -4194,13 +4237,11 @@ class WinCurl3:
                         self.app_state = "OPTIONS_MENU"
                         self.prev_state = "MENU"
                     elif b["id"] == "online":
-                        self.audio.play_click()
                         self.app_state = "ROOM_PROMPT"
                         new_target = "room"
                     elif b["id"] in ["host", "join"]:
-                        self.audio.play_click()
                         self.app_state = "ROOM_PROMPT"
-                        self.set_typing_target("room")
+                        new_target = "room"
                     elif b["id"] == "exit":
                         self.net.close()
                         pygame.quit()
@@ -4224,12 +4265,26 @@ class WinCurl3:
                 self.username = self.username[:-1]
                 self.save_progress()
 
+    def _start_irc_matchmaking(self, is_host, target_state="MENU"):
+        room = self.room_text.strip()
+        if not room:
+            self.audio.play_error()
+            self.set_typing_target("room")
+            return
+        self.audio.play_click()
+        self.save_progress()
+        self.set_typing_target(None)
+        self.game_mode = "HOST" if is_host else "JOIN"
+        self.app_state = target_state
+        self.net_wait_start = pygame.time.get_ticks()
+        self.net.connect(self.username, is_host, room, getattr(self, "preferred_color", 0))
+
     def handle_room_prompt_events(self, event):
         mouse_pos = getattr(event, "pos", self.get_pointer_pos())
         mx, my = mouse_pos[0] if isinstance(mouse_pos, tuple) else mouse_pos.x, (
             mouse_pos[1] if isinstance(mouse_pos, tuple) else mouse_pos.y
         )
-        
+
         curr_hov = None
         if self.prompt_btn_host.collidepoint(mx, my):
             curr_hov = "prompt_host"
@@ -4239,44 +4294,31 @@ class WinCurl3:
             curr_hov = "prompt_browse"
         elif self.prompt_btn_back.collidepoint(mx, my):
             curr_hov = "prompt_back"
-            
+
         if curr_hov != self.last_hovered:
             if curr_hov:
                 self.audio.play_hover()
             self.last_hovered = curr_hov
-            
+
         if event.type == MOUSEBUTTONDOWN and getattr(event, "button", 1) == 1:
             if self.prompt_rect.collidepoint(mx, my):
-                if self.typing_target == "room":
-                    if mx > self.prompt_rect.right - 150:
-                        if len(self.typing_composition) > 0:
-                            self.typing_composition = self.typing_composition[:-1]
-                        else:
-                            self.room_text = self.room_text[:-1]
-                            self.save_progress()
-                    else:
-                        self.room_text = ""
+                if self.typing_target == "room" and mx > self.prompt_rect.right - 90:
+                    if len(self.typing_composition) > 0:
+                        self.typing_composition = self.typing_composition[:-1]
+                    elif len(self.room_text) > 0:
+                        self.room_text = self.room_text[:-1]
                         self.save_progress()
                 self.set_typing_target("room")
-            elif self.prompt_btn_host.collidepoint(mx, my) and len(self.room_text) > 0:
-                self.audio.play_click()
-                self.save_progress()
-                self.app_state = "MENU"
-                self.set_typing_target(None)
-                self.game_mode = "HOST"
-                self.net.connect(self.username, True, self.room_text, getattr(self, "preferred_color", 0))
-            elif self.prompt_btn_join.collidepoint(mx, my) and len(self.room_text) > 0:
-                self.audio.play_click()
-                self.save_progress()
-                self.app_state = "MENU"
-                self.set_typing_target(None)
-                self.game_mode = "JOIN"
-                self.net.connect(self.username, False, self.room_text, getattr(self, "preferred_color", 0))
+            elif self.prompt_btn_host.collidepoint(mx, my):
+                self._start_irc_matchmaking(is_host=True, target_state="MENU")
+            elif self.prompt_btn_join.collidepoint(mx, my):
+                self._start_irc_matchmaking(is_host=False, target_state="MENU")
             elif self.prompt_btn_browse.collidepoint(mx, my):
                 self.audio.play_click()
                 self.app_state = "SERVER_BROWSER"
                 self.set_typing_target(None)
                 self.server_list = []
+                self.server_list_error = ""
                 self.server_list_loading = True
                 self.server_browser_scroll = 0.0
                 self.net.connect(self.username, is_host=False, mode="BROWSE")
@@ -4292,52 +4334,94 @@ class WinCurl3:
             if event.key == K_ESCAPE or event.key == getattr(pygame, "K_AC_BACK", -1):
                 self.app_state = "MENU"
                 self.set_typing_target(None)
-            elif self.typing_target == "room":
-                if event.key == K_BACKSPACE:
-                    self.room_text = self.room_text[:-1]
-                    self.save_progress()
+            elif event.key in (K_RETURN, K_KP_ENTER):
+                self._start_irc_matchmaking(is_host=False, target_state="MENU")
+
+    def _browser_rects(self):
+        cx = BASE_WIDTH // 2
+        list_rect = pygame.Rect(cx - 400, 260, 800, BASE_HEIGHT - 560)
+        btn_y = BASE_HEIGHT - 220
+        refresh_rect = pygame.Rect(cx - 330, btn_y, 300, 90)
+        back_rect = pygame.Rect(cx + 30, btn_y, 300, 90)
+        return list_rect, refresh_rect, back_rect
 
     def handle_server_browser_events(self, event):
         mouse_pos = getattr(event, "pos", self.get_pointer_pos())
         mx, my = mouse_pos[0] if isinstance(mouse_pos, tuple) else mouse_pos.x, (
             mouse_pos[1] if isinstance(mouse_pos, tuple) else mouse_pos.y
         )
-        
+
+        list_rect, refresh_rect, back_rect = self._browser_rects()
+
         curr_hov = None
-        if getattr(self, "prompt_btn_back", pygame.Rect(0,0,0,0)).collidepoint(mx, my):
-            curr_hov = "prompt_back"
-            
-        list_rect = pygame.Rect(BASE_WIDTH // 2 - 400, 300, 800, BASE_HEIGHT - 600)
-        
+        if back_rect.collidepoint(mx, my):
+            curr_hov = "browser_back"
+        elif refresh_rect.collidepoint(mx, my):
+            curr_hov = "browser_refresh"
+
         if list_rect.collidepoint(mx, my):
             for i, server in enumerate(getattr(self, "server_list", [])):
-                item_y = 320 + i * 110 - getattr(self, "server_browser_scroll", 0)
-                item_rect = pygame.Rect(BASE_WIDTH // 2 - 380, item_y, 760, 90)
+                item_y = list_rect.y + 20 + i * 110 - getattr(self, "server_browser_scroll", 0)
+                item_rect = pygame.Rect(list_rect.x + 20, item_y, list_rect.w - 40, 90)
                 if list_rect.contains(item_rect) or list_rect.colliderect(item_rect):
                     if item_rect.collidepoint(mx, my):
                         curr_hov = f"server_{i}"
-                        
+
         if curr_hov != getattr(self, "last_hovered", None):
             if curr_hov:
                 self.audio.play_hover()
             self.last_hovered = curr_hov
-            
+
         if getattr(event, "type", None) == MOUSEBUTTONDOWN and getattr(event, "button", 1) == 1:
-            if curr_hov == "prompt_back":
+            if curr_hov == "browser_back":
                 self.audio.play_click()
-                self.app_state = "ROOM_PROMPT"
                 self.net.close()
+                self.app_state = "ROOM_PROMPT"
+                self.set_typing_target("room")
+            elif curr_hov == "browser_refresh":
+                self.audio.play_click()
+                self.server_list = []
+                self.server_list_error = ""
+                self.server_list_loading = True
+                self.server_browser_scroll = 0.0
+                self.net.connect(self.username, is_host=False, mode="BROWSE")
             elif curr_hov and curr_hov.startswith("server_"):
                 idx = int(curr_hov.split("_")[1])
-                server = self.server_list[idx]
-                self.audio.play_click()
-                self.room_text = server["room"]
-                self.save_progress()
-                self.app_state = "NET_CONNECTING"
-                self.game_mode = "JOIN"
-                self.net.connect(self.username, False, self.room_text, getattr(self, "preferred_color", 0))
+                if 0 <= idx < len(self.server_list):
+                    server = self.server_list[idx]
+                    self.room_text = server["room"]
+                    self._start_irc_matchmaking(is_host=False, target_state="NET_CONNECTING")
         elif getattr(event, "type", None) == MOUSEWHEEL:
-            self.server_browser_scroll = max(0, getattr(self, "server_browser_scroll", 0) - getattr(event, "y", 0) * 30)
+            max_scroll = max(0, len(getattr(self, "server_list", [])) * 110 - (list_rect.h - 40))
+            self.server_browser_scroll = max(
+                0, min(max_scroll, getattr(self, "server_browser_scroll", 0) - getattr(event, "y", 0) * 45)
+            )
+
+    def handle_net_connecting_events(self, event):
+        mouse_pos = getattr(event, "pos", self.get_pointer_pos())
+        mx, my = mouse_pos[0] if isinstance(mouse_pos, tuple) else mouse_pos.x, (
+            mouse_pos[1] if isinstance(mouse_pos, tuple) else mouse_pos.y
+        )
+        cx, cy = BASE_WIDTH // 2, BASE_HEIGHT // 2
+        cancel_rect = pygame.Rect(cx - 180, cy + 120, 360, 90)
+        curr_hov = "net_cancel" if cancel_rect.collidepoint(mx, my) else None
+        if curr_hov != getattr(self, "last_hovered", None):
+            if curr_hov:
+                self.audio.play_hover()
+            self.last_hovered = curr_hov
+
+        if getattr(event, "type", None) == MOUSEBUTTONDOWN and getattr(event, "button", 1) == 1:
+            if curr_hov == "net_cancel":
+                self.audio.play_click()
+                self.net.close()
+                self.app_state = "ROOM_PROMPT"
+                self.set_typing_target("room")
+        elif getattr(event, "type", None) == KEYDOWN:
+            if event.key == K_ESCAPE or event.key == getattr(pygame, "K_AC_BACK", -1):
+                self.audio.play_click()
+                self.net.close()
+                self.app_state = "ROOM_PROMPT"
+                self.set_typing_target("room")
 
     def handle_challenge_menu_events(self, event):
         if event.type == MOUSEBUTTONDOWN and getattr(event, "button", 1) == 1:
@@ -4895,13 +4979,17 @@ class WinCurl3:
     def update_network(self):
         if self.game_mode not in ["HOST", "JOIN"]:
             return
-        if self.app_state == "MENU" and self.net.matched:
+        if self.app_state in ("MENU", "ROOM_PROMPT", "SERVER_BROWSER", "NET_CONNECTING") and self.net.matched:
+            self.set_typing_target(None)
             self.reset_match()
             self.app_state = "COIN_TOSS"
             self.coin_timer = 120
+            self.coin_wait_frames = 0
             self.coin_flip_result = random.choice([0, 1]) if self.game_mode == "HOST" else -1
             self.audio.stop_music()
             self.audio.play_cheer()
+            if self.game_mode == "HOST":
+                self.net.send_action({"cmd": "coin", "result": self.coin_flip_result})
 
         if not hasattr(self, "deferred_actions"):
             self.deferred_actions = []
@@ -4923,7 +5011,7 @@ class WinCurl3:
                 self.chat_messages.append(
                     {"text": f"{self.net.opponent.split('!')[0]}: {data['msg']}", "time": pygame.time.get_ticks()}
                 )
-            elif data.get("cmd") == "coin" and self.game_mode == "JOIN":
+            elif data.get("cmd") == "coin" and self.game_mode == "JOIN" and self.app_state == "COIN_TOSS":
                 self.coin_flip_result = data["result"]
             elif data.get("cmd") == "shoot":
                 if not hasattr(self, "active_stone"):
@@ -4975,11 +5063,12 @@ class WinCurl3:
             elif data.get("cmd") == "set_color":
                 self.preferred_color = 1 - data["color"]
             elif data.get("cmd") == "opponent_left":
+                self.net.close()
                 self.app_state = "MATCH_OVER"
                 self.winner_text = "Opponent Disconnected"
                 self.audio.play_cheer()
 
-        if self.game_mode == "HOST" and self.app_state == "COIN_TOSS" and self.coin_timer == 115:
+        if self.game_mode == "HOST" and self.app_state == "COIN_TOSS" and self.coin_timer in (115, 90):
             self.net.send_action({"cmd": "coin", "result": self.coin_flip_result})
 
     def draw_menu(self):
@@ -5018,19 +5107,19 @@ class WinCurl3:
                 self.snowfall = Snowfall()
             self.snowfall.draw(self.canvas, getattr(self, "time_mult", 1.0))
         self.menu_stone.draw(self.canvas, cx, 300 + self.menu_dy, self.get_pointer_pos(), intro_t)
-        # BUILD 129: Christmas light garlands across top and vertical edge strands
-        draw_light_garland(self.canvas, -20, cx, 20 + self.menu_dy, 70, 12, t_ms, 0)
-        draw_light_garland(self.canvas, cx, BASE_WIDTH + 20, 20 + self.menu_dy, 70, 12, t_ms, 2)
+        # BUILD 130 (Project Grinch): Christmas light garlands favoring green & red
+        draw_light_garland(self.canvas, -20, cx, 20 + self.menu_dy, 70, 12, t_ms, 0, colors=GRINCH_COLORS)
+        draw_light_garland(self.canvas, cx, BASE_WIDTH + 20, 20 + self.menu_dy, 70, 12, t_ms, 2, colors=GRINCH_COLORS)
         for side_x, phase in ((24, 0), (BASE_WIDTH - 24, 2)):
             edge_pts = [(side_x + (5 if i % 2 == 0 else -5), y) for i, y in enumerate(range(130, BASE_HEIGHT - 40, 52))]
             if len(edge_pts) >= 2:
                 pygame.draw.lines(self.canvas, (20, 50, 25), False, edge_pts, 2)
                 for i, (lx, ly) in enumerate(edge_pts):
-                    col = XMAS_COLORS[(i + phase) % len(XMAS_COLORS)]
+                    col = GRINCH_COLORS[(i + phase) % len(GRINCH_COLORS)]
                     lit = ((i + int(t_ms * 3.0)) % 3) != 0
                     draw_xmas_bulb(self.canvas, lx, ly, col, lit, 0.9)
 
-        bx, by = cx - self.title_base.get_width() // 2, 80 + self.menu_dy + int(math.sin(t_ms * 4.0) * 15)
+        bx, by = cx - self.title_base.get_width() // 2, 56 + self.menu_dy + int(math.sin(t_ms * 4.0) * 8)
 
         # Draw pre-rendered soft outline (requires just 1 blit instead of 36)
         pad = 9  # outline_size (7) + 2
@@ -5042,6 +5131,12 @@ class WinCurl3:
         self.title_rainbow_frame.blit(self.title_base, (0, 0))
         self.title_rainbow_frame.blit(self.rainbow_grad, (-offset, 0), special_flags=pygame.BLEND_RGB_MULT)
         self.canvas.blit(self.title_rainbow_frame, (bx, by))
+
+        # Project Grinch subtitle badge
+        grinch_shd = self.small_font.render("PROJECT GRINCH  •  BUILD 130", True, (10, 40, 18))
+        grinch_lbl = self.small_font.render("PROJECT GRINCH  •  BUILD 130", True, (95, 235, 110))
+        self.canvas.blit(grinch_shd, (cx - grinch_lbl.get_width() // 2 + 2, 160 + self.menu_dy + 2))
+        self.canvas.blit(grinch_lbl, (cx - grinch_lbl.get_width() // 2, 160 + self.menu_dy))
 
         status_string = (
             f"STATUS: ERROR - {self.net.connection_error}"
@@ -5055,7 +5150,13 @@ class WinCurl3:
                     else (
                         f"STATUS: Hosting {self.net.room_display}... Waiting."
                         if getattr(self.net, "is_host", False) and self.net.running
-                        else "STATUS: Offline Ready"
+                        else (
+                            f"STATUS: Joining {self.net.room_display}... Waiting."
+                            if not getattr(self.net, "is_host", False)
+                            and self.net.running
+                            and getattr(self.net, "mode", "PLAY") == "PLAY"
+                            else "STATUS: Offline Ready"
+                        )
                     )
                 )
             )
@@ -5063,10 +5164,18 @@ class WinCurl3:
         color = (
             HOUSE_RED
             if getattr(self.net, "connection_error", "")
-            else (TEAM_YELLOW if self.net.connecting or self.net.matched or self.net.running else (150, 160, 180))
+            else (
+                (85, 235, 110)
+                if self.net.matched
+                else (
+                    TEAM_YELLOW
+                    if self.net.connecting or (self.net.running and getattr(self.net, "mode", "PLAY") == "PLAY")
+                    else (150, 160, 180)
+                )
+            )
         )
         status_lbl = self.small_font.render(status_string, True, color)
-        self.canvas.blit(status_lbl, (cx - status_lbl.get_width() // 2, 210 + self.menu_dy))
+        self.canvas.blit(status_lbl, (cx - status_lbl.get_width() // 2, 192 + self.menu_dy))
 
         for btn in self.menu_buttons:
             text = self._t(btn["text"])
@@ -5134,7 +5243,7 @@ class WinCurl3:
             try:
                 with urllib.request.urlopen(req) as response:
                     new_code = response.read().decode("utf-8")
-                m = re.search(r'VERSION\s*=\s*".*?Build\s+(\d+)"', new_code, re.IGNORECASE)
+                m = re.search(r'VERSION\s*=\s*".*?Build\s+(\d+)', new_code, re.IGNORECASE)
                 remote_build = int(m.group(1)) if m else 0
 
                 local_m = re.search(r"Build\s+(\d+)", VERSION, re.IGNORECASE)
@@ -5264,8 +5373,8 @@ class WinCurl3:
         if IS_ANDROID:
             sub = self.small_font.render(self._t("Tap here to connect | Tap outside to cancel"), True, (150, 160, 180))
         else:
-            sub = self.small_font.render(self._t("Press ENTER to connect | ESC to cancel"), True, (150, 160, 180))
-        self.canvas.blit(sub, (cx - sub.get_width() // 2, cy + 250))
+            sub = self.small_font.render(self._t("Press ENTER to join | ESC to cancel"), True, (150, 160, 180))
+        self.canvas.blit(sub, (cx - sub.get_width() // 2, cy + 495))
         self.draw_global_ui()
 
     def draw_server_browser(self):
@@ -5275,49 +5384,98 @@ class WinCurl3:
 
         lbl_v = self.font_62.render(self._t("SERVER BROWSER"), True, WHITE)
         self.canvas.blit(lbl_v, (cx - lbl_v.get_width() // 2, 150))
-        
+
+        # Always drain incoming browser messages cleanly
+        while True:
+            msg = self.net.receive_action()
+            if not msg:
+                break
+            if msg.get("cmd") == "server_list_item":
+                room_name = msg["room"]
+                existing = next((s for s in self.server_list if s["room"].lower() == room_name.lower()), None)
+                if existing is None:
+                    self.server_list.append({"room": room_name, "users": msg["users"]})
+                else:
+                    existing["users"] = max(existing["users"], msg["users"])
+            elif msg.get("cmd") == "server_list_error":
+                self.server_list_error = msg.get("error", "Connection error")
+            elif msg.get("cmd") == "server_list_done":
+                self.server_list_loading = False
+
+        list_rect, refresh_rect, back_rect = self._browser_rects()
+        pygame.draw.rect(self.canvas, (30, 35, 40), list_rect, border_radius=16)
+
         if getattr(self, "server_list_loading", True):
             lbl_load = self.font.render(self._t("Loading..."), True, (200, 200, 200))
-            self.canvas.blit(lbl_load, (cx - lbl_load.get_width() // 2, cy))
-            
-            # Check for network responses
-            while True:
-                msg = self.net.receive_action()
-                if not msg:
-                    break
-                if msg.get("cmd") == "server_list_item":
-                    self.server_list.append({"room": msg["room"], "users": msg["users"]})
-                elif msg.get("cmd") == "server_list_done":
-                    self.server_list_loading = False
+            self.canvas.blit(lbl_load, lbl_load.get_rect(center=list_rect.center))
         else:
-            list_rect = pygame.Rect(cx - 400, 300, 800, BASE_HEIGHT - 600)
-            pygame.draw.rect(self.canvas, (30, 35, 40), list_rect, border_radius=16)
-            
             clip_rect = list_rect.inflate(-20, -20)
             self.canvas.set_clip(clip_rect)
-            
-            if not self.server_list:
+
+            if getattr(self, "server_list_error", ""):
+                lbl_err = self.font.render(f"Error: {self.server_list_error}", True, HOUSE_RED)
+                self.canvas.blit(lbl_err, lbl_err.get_rect(center=list_rect.center))
+            elif not self.server_list:
                 lbl_none = self.font.render(self._t("No active rooms found."), True, (150, 150, 150))
-                self.canvas.blit(lbl_none, (cx - lbl_none.get_width() // 2, cy))
+                self.canvas.blit(lbl_none, lbl_none.get_rect(center=list_rect.center))
             else:
                 for i, server in enumerate(self.server_list):
-                    item_y = 320 + i * 110 - getattr(self, "server_browser_scroll", 0)
-                    item_rect = pygame.Rect(cx - 380, item_y, 760, 90)
-                    
+                    item_y = list_rect.y + 20 + i * 110 - getattr(self, "server_browser_scroll", 0)
+                    item_rect = pygame.Rect(list_rect.x + 20, item_y, list_rect.w - 40, 90)
+
                     is_hovered = getattr(self, "last_hovered", None) == f"server_{i}"
                     draw_glass_rect(self.canvas, item_rect, TEAM_YELLOW if is_hovered else HOUSE_BLUE, 16, animate_sheen=is_hovered)
-                    
+
                     lbl_room = self.font.render(server["room"], True, WHITE)
-                    self.canvas.blit(lbl_room, (item_rect.x + 30, item_rect.y + 20))
-                    
+                    self.canvas.blit(lbl_room, (item_rect.x + 30, item_rect.y + 24))
+
                     lbl_users = self.font.render(f"{server['users']} players", True, (200, 200, 200))
-                    self.canvas.blit(lbl_users, (item_rect.right - 30 - lbl_users.get_width(), item_rect.y + 20))
-            
+                    self.canvas.blit(lbl_users, (item_rect.right - 30 - lbl_users.get_width(), item_rect.y + 24))
+
             self.canvas.set_clip(None)
 
-        draw_glass_rect(self.canvas, self.prompt_btn_back, HOUSE_RED, self.prompt_btn_back.h // 2, getattr(self, "last_hovered", None) == "prompt_back")
+        draw_glass_rect(self.canvas, refresh_rect, HOUSE_BLUE, refresh_rect.h // 2, getattr(self, "last_hovered", None) == "browser_refresh")
+        lbl_r = self.font.render(self._t("REFRESH"), True, WHITE)
+        self.canvas.blit(lbl_r, lbl_r.get_rect(center=refresh_rect.center))
+
+        draw_glass_rect(self.canvas, back_rect, HOUSE_RED, back_rect.h // 2, getattr(self, "last_hovered", None) == "browser_back")
         lbl_b = self.font.render(self._t("BACK"), True, WHITE)
-        self.canvas.blit(lbl_b, lbl_b.get_rect(center=self.prompt_btn_back.center))
+        self.canvas.blit(lbl_b, lbl_b.get_rect(center=back_rect.center))
+
+        self.draw_global_ui()
+
+    def draw_net_connecting(self):
+        self.draw_menu()
+        self.canvas.blit(self.dark_overlay_200, (0, 0))
+        cx, cy = BASE_WIDTH // 2, BASE_HEIGHT // 2
+
+        card_rect = pygame.Rect(cx - 420, cy - 220, 840, 480)
+        draw_glass_rect(self.canvas, card_rect, (30, 38, 52), 24, False, dark_mode=True, animate_sheen=False)
+
+        action_lbl = "HOSTING ROOM" if self.game_mode == "HOST" else "JOINING ROOM"
+        lbl_title = self.font_62.render(f"{action_lbl}: {self.room_text}", True, WHITE)
+        self.canvas.blit(lbl_title, (cx - lbl_title.get_width() // 2, cy - 150))
+
+        if getattr(self.net, "connection_error", ""):
+            msg, col = f"Error: {self.net.connection_error}", HOUSE_RED
+        elif self.net.connecting:
+            msg, col = "Connecting to Rizon IRC...", TEAM_YELLOW
+        elif self.net.running:
+            waited_ms = pygame.time.get_ticks() - getattr(self, "net_wait_start", pygame.time.get_ticks())
+            if waited_ms > 8000:
+                msg, col = "Connected! No reply from host (room may be busy/stale)...", TEAM_YELLOW
+            else:
+                msg, col = "Connected! Waiting for host response...", (95, 235, 110)
+        else:
+            msg, col = "Disconnected from IRC server.", HOUSE_RED
+
+        lbl_msg = self.font.render(msg, True, col)
+        self.canvas.blit(lbl_msg, (cx - lbl_msg.get_width() // 2, cy - 20))
+
+        cancel_rect = pygame.Rect(cx - 180, cy + 120, 360, 90)
+        draw_glass_rect(self.canvas, cancel_rect, HOUSE_RED, cancel_rect.h // 2, getattr(self, "last_hovered", None) == "net_cancel")
+        lbl_c = self.font.render(self._t("CANCEL"), True, WHITE)
+        self.canvas.blit(lbl_c, lbl_c.get_rect(center=cancel_rect.center))
 
         self.draw_global_ui()
 
@@ -6018,7 +6176,13 @@ class WinCurl3:
         scale_x = abs(math.cos(angle))
         is_red = math.cos(angle) >= 0
 
-        if self.coin_timer > 30:
+        if self.game_mode == "JOIN" and getattr(self, "coin_flip_result", -1) == -1:
+            text = "WAITING FOR HOST TO START..."
+            angle = (pygame.time.get_ticks() * 0.008) % (2 * math.pi)
+            scale_x = abs(math.cos(angle))
+            is_red = math.cos(angle) >= 0
+            p = 0.0
+        elif self.coin_timer > 30:
             text = "FLIPPING FOR HAMMER..."
         else:
             text = "RED GETS HAMMER" if getattr(self, "coin_flip_result", 0) == 0 else "YELLOW GETS HAMMER"
@@ -6942,20 +7106,20 @@ class WinCurl3:
                     if self.app_state == "PLAY" and self.game_mode in ["HOST", "JOIN"] and self.typing_chat:
                         if event.text == '\x08' or event.text == '\b':
                             self.chat_input = self.chat_input[:-1]
-                        elif len(self.chat_input) + len(event.text) <= 30:
+                        elif event.text and event.text.isprintable() and len(self.chat_input) + len(event.text) <= 30:
                             self.chat_input += event.text
                     elif self.typing_target == "name":
                         if event.text == '\x08' or event.text == '\b':
                             self.username = self.username[:-1]
                             self.save_progress()
-                        elif len(self.username) + len(event.text) <= 15:
+                        elif event.text and event.text.isprintable() and len(self.username) + len(event.text) <= 15:
                             self.username += event.text
                             self.save_progress()
                     elif self.typing_target == "room":
                         if event.text == '\x08' or event.text == '\b':
                             self.room_text = self.room_text[:-1]
                             self.save_progress()
-                        elif len(self.room_text) + len(event.text) <= 15:
+                        elif event.text and event.text.isprintable() and len(self.room_text) + len(event.text) <= 15:
                             self.room_text += event.text
                             self.save_progress()
 
@@ -6968,7 +7132,7 @@ class WinCurl3:
                         if len(self.typing_composition) == 0:
                             self.room_text = self.room_text[:-1]
                             self.save_progress()
-                    if not IS_ANDROID and getattr(event, "key", None) == K_f:
+                    if not IS_ANDROID and not self.typing_target and not self.typing_chat and getattr(event, "key", None) == K_f:
                         self.audio.play_click()
                         self.toggle_fullscreen()
                         continue
@@ -7009,12 +7173,24 @@ class WinCurl3:
                         elif self.app_state == "PAUSED":
                             self.audio.play_click()
                             self.app_state = "PLAY"
+                        elif self.app_state == "MENU" and (getattr(self.net, "running", False) or getattr(self.net, "connecting", False)):
+                            self.audio.play_click()
+                            self.net.close()
                         elif self.app_state == "ROOM_PROMPT":
                             self.app_state = "MENU"
                             self.set_typing_target(None)
                         elif self.app_state == "SERVER_BROWSER":
                             self.app_state = "ROOM_PROMPT"
                             self.net.close()
+                            self.set_typing_target("room")
+                        elif self.app_state == "NET_CONNECTING":
+                            self.audio.play_click()
+                            self.net.close()
+                            self.app_state = "ROOM_PROMPT"
+                            self.set_typing_target("room")
+                        elif self.app_state == "COIN_TOSS" and self.game_mode in ["HOST", "JOIN"]:
+                            self.audio.play_click()
+                            self.return_to_menu()
                         elif self.app_state in ["OPTIONS_MENU", "CHALLENGE_MENU", "CREDITS", "MULTIPLAYER_LOBBY", "BOT_MENU", "LEADERBOARD", "SAVE_SLOTS", "STORY_DIALOG", "MATCH_OVER", "HIGHLIGHT_REPLAY"]:
                             self.audio.play_click()
                             self.app_state = "MENU"
@@ -7160,6 +7336,8 @@ class WinCurl3:
                     self.handle_room_prompt_events(event)
                 elif self.app_state == "SERVER_BROWSER":
                     self.handle_server_browser_events(event)
+                elif self.app_state == "NET_CONNECTING":
+                    self.handle_net_connecting_events(event)
                 elif self.app_state == "CHALLENGE_MENU":
                     self.handle_challenge_menu_events(event)
                 elif self.app_state == "SAVE_SLOTS":
@@ -7188,6 +7366,8 @@ class WinCurl3:
             if self.app_state in [
                 "MENU",
                 "ROOM_PROMPT",
+                "SERVER_BROWSER",
+                "NET_CONNECTING",
                 "CHALLENGE_MENU",
                 "STORY_MAP",
                 "OPTIONS_MENU",
@@ -7221,6 +7401,8 @@ class WinCurl3:
                 self.draw_room_prompt()
             elif self.app_state == "SERVER_BROWSER":
                 self.draw_server_browser()
+            elif self.app_state == "NET_CONNECTING":
+                self.draw_net_connecting()
             elif self.app_state == "CHALLENGE_MENU":
                 self.draw_challenge_menu()
             elif self.app_state == "SAVE_SLOTS":
@@ -7233,7 +7415,12 @@ class WinCurl3:
                 self.draw_options_menu()
             elif self.app_state == "COIN_TOSS":
                 if self.game_mode == "JOIN" and getattr(self, "coin_flip_result", -1) == -1:
-                    pass
+                    self.coin_wait_frames = getattr(self, "coin_wait_frames", 0) + 1
+                    if not self.net.running and not self.net.matched:
+                        self.return_to_menu()
+                    elif self.coin_wait_frames > 360:
+                        self.return_to_menu()
+                        self.net.connection_error = "Host did not start match (stale room?)"
                 else:
                     self.coin_timer -= 1
                     if self.coin_timer <= 0:
@@ -7244,7 +7431,8 @@ class WinCurl3:
                         self.hammer_team = getattr(self, "coin_flip_result", 0)
                         self.app_state = "PLAY"
                         self.reset_end()
-                self.draw_coin_toss_screen()
+                if self.app_state == "COIN_TOSS":
+                    self.draw_coin_toss_screen()
             elif self.app_state == "PLAY":
                 self.draw_ice()
                 [s.draw(self.canvas, getattr(self, "parallax_x", 0), getattr(self, "parallax_y", 0)) for s in self.stones]
@@ -7295,13 +7483,16 @@ class WinCurl3:
                 await asyncio.sleep(0)
 
 
-# --- DAL.NET IRC Socket Manager ---
+# --- Rizon IRC Socket Manager ---
 class IRCNetworkManager:
     def __init__(self):
         self.sock = None
+        self._conn_id = 0
+        self._lock = None if (hasattr(sys, "platform") and sys.platform == "emscripten") else threading.Lock()
         self.running = False
         self.connecting = False
         self.matched = False
+        self.joined_channel = False
         self.username = ""
         self.opponent = ""
         self.channel = "#wincurl3_net"
@@ -7310,126 +7501,246 @@ class IRCNetworkManager:
         self.tx_queue = queue.Queue()
         self.rx_queue = queue.Queue()
         self.is_host = False
+        self.mode = "PLAY"
 
     def connect(self, username, is_host, room_name="", preferred_color=0, mode="PLAY"):
+        self.close()
+
         self.username = "WC_" + "".join(c for c in username if c.isalnum())[:10]
-        if len(self.username) == 3:
+        if len(self.username) <= 3:
             self.username += str(random.randint(100, 999))
 
         safe_room = "".join(c for c in room_name if c.isalnum()) or "default"
         self.channel = f"#wc3_{safe_room}"
         self.room_display = f"'{safe_room}'"
 
+        self.tx_queue = queue.Queue()
+        self.rx_queue = queue.Queue()
+        self.opponent = ""
+        self.matched = False
+        self.joined_channel = False
         self.preferred_color = preferred_color
         self.connection_error = ""
         self.is_host = is_host
         self.mode = mode
         self.connecting = True
         self.running = True
-        import sys
 
         if hasattr(sys, "platform") and sys.platform == "emscripten":
             self.connecting = False
             self.running = False
             self.connection_error = "Multiplayer unsupported on Web"
             return
-        threading.Thread(target=self._irc_thread, daemon=True).start()
 
-    def _irc_thread(self):
+        if self._lock:
+            with self._lock:
+                self._conn_id += 1
+                conn_id = self._conn_id
+        else:
+            self._conn_id += 1
+            conn_id = self._conn_id
+        threading.Thread(target=self._irc_thread, args=(conn_id,), daemon=True).start()
+
+    def _irc_thread(self, conn_id):
         def enc_msg(msg_dict):
             return "Z" + base64.b64encode(zlib.compress(json.dumps(msg_dict).encode("utf-8"))).decode("utf-8")
 
+        def is_active():
+            return self.running and self._conn_id == conn_id
+
+        sock = None
+
+        def safe_send(line_str):
+            if sock is not None and is_active():
+                sock.sendall((line_str + "\r\n").encode("utf-8"))
+
+        browse_done = False
         try:
-            self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.sock.settimeout(10.0)
-            self.sock.connect(("irc.rizon.net", 6667))
-            self.sock.settimeout(None)
-            self.sock.send(f"NICK {self.username}\r\nUSER {self.username} 8 * :WinCurl3\r\n".encode())
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(10.0)
+            sock.connect(("irc.rizon.net", 6667))
+            if self._lock:
+                with self._lock:
+                    if not is_active():
+                        return
+                    self.sock = sock
+            else:
+                if not is_active():
+                    return
+                self.sock = sock
+
+            sock.settimeout(0.05)
+            safe_send(f"NICK {self.username}")
+            safe_send(f"USER {self.username} 8 * :WinCurl3")
+
             buffer = ""
-            last_hello_time = 0
-            while self.running:
-                if not self.is_host and not self.connecting and not self.matched:
-                    if time.time() - last_hello_time > 3.0:
-                        self.sock.send(f"PRIVMSG {self.channel} :{json.dumps({'cmd': 'hello'})}\r\n".encode())
+            registered = False
+            last_hello_time = 0.0
+
+            while is_active():
+                if self.mode != "BROWSE" and not self.is_host and self.joined_channel and not self.matched:
+                    if time.time() - last_hello_time >= 2.5:
+                        safe_send(f"PRIVMSG {self.channel} :{json.dumps({'cmd': 'hello'})}")
                         last_hello_time = time.time()
 
                 while not self.tx_queue.empty():
-                    msg = self.tx_queue.get()
+                    msg = self.tx_queue.get_nowait()
                     if self.matched and self.opponent:
-                        self.sock.send(f"PRIVMSG {self.opponent} :{enc_msg(msg)}\r\n".encode())
+                        safe_send(f"PRIVMSG {self.opponent} :{enc_msg(msg)}")
 
-                self.sock.settimeout(0.1)
                 try:
-                    data = self.sock.recv(4096).decode("utf-8", errors="ignore")
-                    print(f"IRC RECV: {data}")
-                    if not data:
-                        break
-                    buffer += data
-                    while "\r\n" in buffer:
-                        line, buffer = buffer.split("\r\n", 1)
-                        parts = line.split(" ")
-                        if parts[0] == "PING":
-                            self.sock.send(f"PONG {parts[1]}\r\n".encode())
-                        elif len(parts) > 1 and parts[1] == "433":
-                            self.username += "too"
-                            self.sock.send(f"NICK {self.username}\r\n".encode())
-                        elif len(parts) > 1 and parts[1] in ("001", "376", "422"):
-                            if getattr(self, "mode", "PLAY") == "BROWSE":
-                                self.sock.send(b"LIST #wc3_*\r\n")
-                            else:
-                                self.sock.send(f"JOIN {self.channel}\r\n".encode())
-                                if self.is_host:
-                                    self.connecting = False
-                                else:
-                                    self.sock.send(f"PRIVMSG {self.channel} :{json.dumps({'cmd': 'hello'})}\r\n".encode())
-                                    self.connecting = False
-                        elif len(parts) > 3 and parts[1] == "322":
-                            chan_name = parts[3]
-                            try:
-                                users = int(parts[4])
-                            except:
-                                users = 0
-                            if chan_name.startswith("#wc3_"):
-                                self.rx_queue.put({"cmd": "server_list_item", "room": chan_name[5:], "users": users})
-                        elif len(parts) > 1 and parts[1] == "323":
-                            self.rx_queue.put({"cmd": "server_list_done"})
-                            self.close()
-                        elif len(parts) > 2 and parts[1] in ("PART", "QUIT"):
-                            sender = parts[0].split("!")[0][1:]
-                            if sender == getattr(self, "opponent", ""):
-                                self.rx_queue.put({"cmd": "opponent_left"})
-                        elif len(parts) > 3 and parts[1] == "PRIVMSG":
-                            sender = parts[0].split("!")[0][1:]
-                            target = parts[2]
-                            msg_content = line.split(" :", 1)[1]
-                            try:
-                                if msg_content.startswith("Z"):
-                                    raw = zlib.decompress(base64.b64decode(msg_content[1:])).decode("utf-8")
-                                    msg_data = json.loads(raw)
-                                else:
-                                    msg_data = json.loads(msg_content)
-
-                                if self.is_host and target == self.channel and msg_data.get("cmd") == "hello":
-                                    self.opponent = sender
-                                    self.matched = True
-                                    self.sock.send(
-                                        f"PRIVMSG {self.opponent} :{json.dumps({'cmd': 'hello_ack', 'color': getattr(self, 'preferred_color', 0)})}\r\n".encode()
-                                    )
-                                elif not self.is_host and not self.matched and msg_data.get("cmd") == "hello_ack":
-                                    self.opponent = sender
-                                    self.matched = True
-                                    self.rx_queue.put({"cmd": "set_color", "color": msg_data.get("color", 0)})
-                                elif sender == self.opponent:
-                                    self.rx_queue.put(msg_data)
-                            except:
-                                pass
+                    chunk = sock.recv(4096)
                 except socket.timeout:
-                    pass
+                    continue
+                except OSError:
+                    if not is_active():
+                        break
+                    raise
+
+                if not chunk:
+                    if is_active() and not browse_done:
+                        if self.mode == "BROWSE":
+                            self.rx_queue.put({"cmd": "server_list_error", "error": "Disconnected from IRC server"})
+                            self.rx_queue.put({"cmd": "server_list_done"})
+                        else:
+                            self.connection_error = "Disconnected from IRC server"
+                            if self.matched:
+                                self.rx_queue.put({"cmd": "opponent_left"})
+                    break
+
+                data = chunk.decode("utf-8", errors="ignore")
+                print(f"IRC RECV: {data}")
+                buffer += data
+                while "\r\n" in buffer:
+                    line, buffer = buffer.split("\r\n", 1)
+                    if not line:
+                        continue
+                    parts = line.split(" ")
+                    if parts[0] == "PING":
+                        ping_arg = line.split(" ", 1)[1] if " " in line else ""
+                        safe_send(f"PONG {ping_arg}")
+                    elif parts[0] == "ERROR":
+                        err_msg = line.split(" :", 1)[1] if " :" in line else line
+                        if is_active() and not browse_done:
+                            self.connection_error = err_msg
+                            if self.mode == "BROWSE":
+                                self.rx_queue.put({"cmd": "server_list_error", "error": err_msg})
+                                self.rx_queue.put({"cmd": "server_list_done"})
+                            elif self.matched:
+                                self.rx_queue.put({"cmd": "opponent_left"})
+                        self.running = False
+                        break
+                    elif len(parts) > 1 and parts[1] == "433":
+                        base = self.username[:10]
+                        self.username = f"{base}{random.randint(100, 999)}"
+                        safe_send(f"NICK {self.username}")
+                    elif len(parts) > 1 and parts[1] in ("001", "376", "422"):
+                        if not registered:
+                            registered = True
+                            if getattr(self, "mode", "PLAY") == "BROWSE":
+                                safe_send("LIST #wc3_*")
+                            else:
+                                safe_send(f"JOIN {self.channel}")
+                    elif len(parts) > 2 and parts[1] == "JOIN":
+                        sender = parts[0].split("!")[0].lstrip(":")
+                        chan = parts[2].lstrip(":")
+                        if chan.lower() == self.channel.lower():
+                            # Adopt canonical channel casing from IRC server for cross-build compatibility
+                            self.channel = chan
+                            if sender.lower() == self.username.lower():
+                                self.joined_channel = True
+                                self.connecting = False
+                                if not self.is_host and not self.matched:
+                                    safe_send(f"PRIVMSG {self.channel} :{json.dumps({'cmd': 'hello'})}")
+                                    last_hello_time = time.time()
+                            elif not self.is_host and self.joined_channel and not self.matched:
+                                safe_send(f"PRIVMSG {self.channel} :{json.dumps({'cmd': 'hello'})}")
+                                last_hello_time = time.time()
+                    elif len(parts) > 1 and parts[1] in ("471", "473", "474", "475", "403"):
+                        err_msg = line.split(" :", 1)[1] if " :" in line else f"IRC error {parts[1]}"
+                        self.connection_error = err_msg
+                        self.running = False
+                        break
+                    elif len(parts) > 3 and parts[1] == "322":
+                        chan_name = parts[3]
+                        try:
+                            users = int(parts[4])
+                        except Exception:
+                            users = 0
+                        if chan_name.lower().startswith("#wc3_"):
+                            self.rx_queue.put({"cmd": "server_list_item", "room": chan_name[5:], "users": users})
+                    elif len(parts) > 1 and parts[1] == "323":
+                        browse_done = True
+                        self.rx_queue.put({"cmd": "server_list_done"})
+                        try:
+                            sock.sendall(b"QUIT :Browse done\r\n")
+                        except Exception:
+                            pass
+                        self.running = False
+                        self.connecting = False
+                        break
+                    elif len(parts) > 2 and parts[1] in ("PART", "QUIT", "KICK"):
+                        if parts[1] == "KICK" and len(parts) > 3:
+                            sender = parts[3]
+                        else:
+                            sender = parts[0].split("!")[0].lstrip(":")
+                        if self.opponent and sender.lower() == self.opponent.lower():
+                            self.rx_queue.put({"cmd": "opponent_left"})
+                    elif len(parts) > 3 and parts[1] == "PRIVMSG":
+                        sender = parts[0].split("!")[0].lstrip(":")
+                        target = parts[2]
+                        msg_content = line.split(" :", 1)[1] if " :" in line else parts[3]
+                        if msg_content.startswith("\x01VERSION\x01"):
+                            safe_send(f"NOTICE {sender} :\x01VERSION WinCurl3 Build 130\x01")
+                            continue
+                        try:
+                            if msg_content.startswith("Z"):
+                                raw = zlib.decompress(base64.b64decode(msg_content[1:])).decode("utf-8")
+                                msg_data = json.loads(raw)
+                            else:
+                                msg_data = json.loads(msg_content)
+
+                            if self.is_host and target.lower() == self.channel.lower() and msg_data.get("cmd") == "hello":
+                                if not self.matched:
+                                    self.opponent = sender
+                                    self.matched = True
+                                    safe_send(
+                                        f"PRIVMSG {self.opponent} :{json.dumps({'cmd': 'hello_ack', 'color': getattr(self, 'preferred_color', 0)})}"
+                                    )
+                            elif not self.is_host and not self.matched and msg_data.get("cmd") == "hello_ack":
+                                self.opponent = sender
+                                self.matched = True
+                                self.rx_queue.put({"cmd": "set_color", "color": msg_data.get("color", 0)})
+                            elif self.opponent and sender.lower() == self.opponent.lower():
+                                self.rx_queue.put(msg_data)
+                        except Exception:
+                            pass
         except Exception as e:
-            self.connection_error = str(e)
-            print("NETWORK ERROR:", e)
+            if is_active() and not browse_done:
+                self.connection_error = str(e)
+                print("NETWORK ERROR:", e)
+                if self.mode == "BROWSE":
+                    self.rx_queue.put({"cmd": "server_list_error", "error": str(e)})
+                    self.rx_queue.put({"cmd": "server_list_done"})
         finally:
-            self.close()
+            if sock is not None:
+                try:
+                    sock.close()
+                except Exception:
+                    pass
+            if self._lock:
+                with self._lock:
+                    if self._conn_id == conn_id:
+                        self.running = False
+                        self.connecting = False
+                        if self.sock is sock:
+                            self.sock = None
+            else:
+                if self._conn_id == conn_id:
+                    self.running = False
+                    self.connecting = False
+                    if self.sock is sock:
+                        self.sock = None
 
     def send_action(self, data_dict):
         if self.matched:
@@ -7446,11 +7757,36 @@ class IRCNetworkManager:
             return None
 
     def close(self):
-        self.running, self.matched, self.connecting = False, False, False
-        if self.sock:
+        if self._lock:
+            with self._lock:
+                self._conn_id += 1
+                self.running = False
+                self.matched = False
+                self.connecting = False
+                self.joined_channel = False
+                sock = self.sock
+                self.sock = None
+        else:
+            self._conn_id += 1
+            self.running = False
+            self.matched = False
+            self.connecting = False
+            self.joined_channel = False
+            sock = self.sock
+            self.sock = None
+
+        if sock is not None:
             try:
-                self.sock.close()
-            except:
+                sock.send(b"QUIT :WinCurl3\r\n")
+            except Exception:
+                pass
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except Exception:
+                pass
+            try:
+                sock.close()
+            except Exception:
                 pass
 
 
@@ -7472,7 +7808,7 @@ async def main():
             await asyncio.sleep(1)
 
 
-if __name__ == "__main__":
+def cli_main():
     import asyncio
     try:
         import sc_driver
@@ -7482,3 +7818,7 @@ if __name__ == "__main__":
         pass
 
     asyncio.run(main())
+
+
+if __name__ == "__main__":
+    cli_main()

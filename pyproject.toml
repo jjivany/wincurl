@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wincurl3"
-version = "127.0.0"
+version = "130.0.0"
 description = "A fast-paced multiplayer curling game."
 readme = "RELEASES.md"
 requires-python = ">=3.8"
@@ -14,8 +14,8 @@ dependencies = [
 ]
 
 [project.scripts]
-wincurl = "wincurl:main"
+wincurl = "wincurl:cli_main"
 
 [tool.setuptools]
-py-modules = ["wincurl", "sc_driver"]
+py-modules = ["wincurl", "portraits_data", "sc_driver"]
 packages = ["steamcontroller_haptics"]
