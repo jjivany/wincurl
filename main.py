@@ -368,26 +368,28 @@ def vibrate_android(ms):
         
     if not _vibrator_init:
         _vibrator_init = True
-        try:
-            from jnius import autoclass
-            Context = autoclass("android.content.Context")
-            PythonActivity = autoclass("org.kivy.android.PythonActivity")
-            sys_vibrator = PythonActivity.mActivity.getSystemService(Context.VIBRATOR_SERVICE)
-            if sys_vibrator and sys_vibrator.hasVibrator():
-                VERSION = autoclass("android.os.Build$VERSION")
-                if VERSION.SDK_INT >= 26:
-                    VibrationEffect = autoclass("android.os.VibrationEffect")
-                    _vibrator_impl = ('jnius_26', (sys_vibrator, VibrationEffect))
-                else:
-                    _vibrator_impl = ('jnius_old', sys_vibrator)
-        except Exception as e:
-            print("Pyjnius vibration init failed:", e)
+        if IS_ANDROID:
             try:
-                from plyer import vibrator
-                vibrator.vibrate(time=0.001)
-                _vibrator_impl = ('plyer', vibrator)
-            except Exception as e2:
-                print("Plyer vibration init failed:", e2)
+                from jnius import autoclass
+                Context = autoclass("android.content.Context")
+                PythonActivity = autoclass("org.kivy.android.PythonActivity")
+                sys_vibrator = PythonActivity.mActivity.getSystemService(Context.VIBRATOR_SERVICE)
+                if sys_vibrator and sys_vibrator.hasVibrator():
+                    VERSION = autoclass("android.os.Build$VERSION")
+                    if VERSION.SDK_INT >= 26:
+                        VibrationEffect = autoclass("android.os.VibrationEffect")
+                        _vibrator_impl = ('jnius_26', (sys_vibrator, VibrationEffect))
+                    else:
+                        _vibrator_impl = ('jnius_old', sys_vibrator)
+            except Exception as e:
+                print("Pyjnius vibration init failed:", e)
+                try:
+                    import importlib
+                    vibrator = importlib.import_module("plyer.vibrator")
+                    vibrator.vibrate(time=0.001)
+                    _vibrator_impl = ('plyer', vibrator)
+                except Exception as e2:
+                    print("Plyer vibration init failed:", e2)
 
     if _vibrator_impl:
         try:
@@ -707,20 +709,31 @@ class WinCurlAudioEngine:
             ch.set_volume(ch.get_volume() * vol if vol > 0 else 0)
 
     def _synthesize_heavy_bg(self):
-        import os, io, pygame, threading
+        import os, io, sys, pygame, threading
 
         asset_dir = os.path.dirname(os.path.abspath(__file__))
+        self.asset_dir = asset_dir
+        is_emscripten = hasattr(sys, "platform") and sys.platform == "emscripten"
 
         pending_tasks = []
 
         def load_sound(attr_name, filename, fallback):
-            try:
-                setattr(self, attr_name, pygame.mixer.Sound(filename))
-            except:
-                try:
-                    setattr(self, attr_name, pygame.mixer.Sound(os.path.join(asset_dir, filename)))
-                except:
-                    pending_tasks.append((attr_name, fallback))
+            candidates = (f"{attr_name}.ogg", filename) if f"{attr_name}.ogg" != filename else (filename,)
+            for cand in candidates:
+                for path in (cand, os.path.join(asset_dir, cand)):
+                    try:
+                        snd = pygame.mixer.Sound(path)
+                        setattr(self, attr_name, snd)
+                        if attr_name == "snd_slide":
+                            self.ch_slide.play(snd, loops=-1)
+                            self.ch_slide.set_volume(0.0)
+                        elif attr_name == "snd_sweep":
+                            self.ch_sweep.play(snd, loops=-1)
+                            self.ch_sweep.set_volume(0.0)
+                        return
+                    except Exception:
+                        pass
+            pending_tasks.append((attr_name, fallback))
 
         try:
             self.snd_music = ["theme.ogg", os.path.join(asset_dir, "theme.ogg")]
@@ -766,14 +779,8 @@ class WinCurlAudioEngine:
             lambda return_bytes=False: self._synthesize_ui_sound(587, 0.12, "square", return_bytes=return_bytes),
         )
 
-        import sys
-
-        if hasattr(sys, "platform") and sys.platform == "emscripten":
-            for attr_name, fallback in pending_tasks:
-                try:
-                    setattr(self, attr_name, fallback(return_bytes=True))
-                except:
-                    setattr(self, attr_name, None)
+        if is_emscripten:
+            # Emscripten SDL2_mixer rejects in-memory BytesIO WAVs; prebuilt .ogg assets load synchronously above.
             return
 
         def bg_worker():
@@ -1699,7 +1706,7 @@ class WinCurlAudioEngine:
             self.ch_crowd.play(self.snd_cheer)
 
     def play_groan(self):
-        if not self.ch_crowd.get_busy() and getattr(self, "snd_groan", None):
+        if not self.ch_crowd.get_busy() and isinstance(getattr(self, "snd_groan", None), pygame.mixer.Sound):
             self.ch_crowd.set_volume(getattr(self, "master_volume", 1.0))
             self.ch_crowd.play(self.snd_groan)
 
@@ -1767,11 +1774,14 @@ class WinCurlAudioEngine:
         loaded = False
 
         if target != "theme":
-            try:
-                pygame.mixer.music.load(os.path.join(asset_dir, f"{target}.ogg"))
-                loaded = True
-            except:
-                pass
+            base_dir = getattr(self, "asset_dir", os.path.dirname(os.path.abspath(__file__)))
+            for p in (f"{target}.ogg", os.path.join(base_dir, f"{target}.ogg")):
+                try:
+                    pygame.mixer.music.load(p)
+                    loaded = True
+                    break
+                except:
+                    pass
         else:
             if isinstance(self.snd_music, list):
                 for p in self.snd_music:
@@ -3462,7 +3472,8 @@ class WinCurl3:
             aspect = info.current_h / info.current_w
             BASE_HEIGHT = int(BASE_WIDTH * aspect)
 
-        if sys.platform == "emscripten":
+        self.is_web = hasattr(sys, "platform") and sys.platform == "emscripten"
+        if self.is_web:
             self.screen = pygame.display.set_mode((BASE_WIDTH, BASE_HEIGHT), pygame.SCALED)
         elif IS_ANDROID:
             self.screen = pygame.display.set_mode((BASE_WIDTH, BASE_HEIGHT), pygame.FULLSCREEN | pygame.DOUBLEBUF | pygame.SCALED)
@@ -3476,7 +3487,7 @@ class WinCurl3:
                 self.screen = pygame.display.set_mode((BASE_WIDTH, BASE_HEIGHT), pygame.RESIZABLE | pygame.DOUBLEBUF)
 
         try:
-            if not IS_ANDROID:
+            if not IS_ANDROID and not self.is_web:
                 ThreeDStone.render_cache()
                 try:
                     pygame.image.save(ThreeDStone.cached_surf, "icon.png")
@@ -3500,7 +3511,7 @@ class WinCurl3:
                 except:
                     pass
 
-            if not IS_ANDROID:
+            if not IS_ANDROID and not self.is_web:
                 try:
                     pygame.display.set_icon(pygame.image.load("icon.png"))
                 except:
@@ -3523,7 +3534,7 @@ class WinCurl3:
 
         self.is_4k = info.current_w >= 1920 or info.current_h >= 1080
         # ALWAYS use a software canvas. Drawing primitives on a hardware surface is very slow.
-        if getattr(self, "is_web", False):
+        if self.is_web:
             self.canvas = self.screen
         else:
             if IS_ANDROID:
@@ -3705,6 +3716,17 @@ class WinCurl3:
 
     def toggle_fullscreen(self):
         self.is_fullscreen = not self.is_fullscreen
+        if getattr(self, "is_web", False):
+            try:
+                import platform as _plat
+                doc = _plat.window.document
+                if getattr(doc, "fullscreenElement", None):
+                    doc.exitFullscreen()
+                else:
+                    doc.documentElement.requestFullscreen()
+            except Exception:
+                pass
+            return
         if IS_ANDROID:
             self.screen = pygame.display.set_mode((BASE_WIDTH, BASE_HEIGHT), pygame.FULLSCREEN | pygame.DOUBLEBUF | pygame.SCALED)
         else:
@@ -7286,7 +7308,7 @@ class WinCurl3:
             if getattr(self, "parallax_y", 0) < 0.1:
                 self.parallax_y = 0
 
-        if not IS_ANDROID:
+        if not IS_ANDROID and self.canvas is not self.screen:
             self.screen.fill((10, 12, 16))
             if getattr(self, "border_starfield", None):
                 self.border_starfield.draw(
@@ -8103,13 +8125,14 @@ async def main():
 
 
 def cli_main():
-    import asyncio
-    try:
-        import sc_driver
-        sc_driver.get_haptics()
-        sc_driver.play_wincurl()
-    except Exception:
-        pass
+    import asyncio, sys
+    if not (hasattr(sys, "platform") and sys.platform == "emscripten"):
+        try:
+            import sc_driver
+            sc_driver.get_haptics()
+            sc_driver.play_wincurl()
+        except Exception:
+            pass
 
     asyncio.run(main())
 

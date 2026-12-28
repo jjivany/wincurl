@@ -89,10 +89,9 @@ jobs:
           cp icon.png sc_driver.py sc_haptics.py portraits_data.py wincurl_web/
           cp main-pygbag.py wincurl_web/main.py
           python -m pygbag --build wincurl_web
-          cd wincurl_web/build/web
-          rm -f wincurl_web.tar.gz
-          mv wincurl_web.apk wincurl_web.data
-          sed -i 's/wincurl_web\.apk/wincurl_web.data/g' index.html
+          rm -f wincurl_web/build/web/wincurl_web.tar.gz
+          mv wincurl_web/build/web/wincurl_web.apk wincurl_web/build/web/wincurl_web.data
+          python3 prepare_web_build.py --patch-html wincurl_web/build/web/index.html
       - name: Upload Web Binary
         uses: actions/upload-artifact@v4
         with:

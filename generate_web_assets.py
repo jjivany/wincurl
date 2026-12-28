@@ -19,6 +19,7 @@ def generate():
     pending_tasks = [
         ("snd_speech", a._synthesize_sega_speech),
         ("snd_cheer", a._synthesize_cheer),
+        ("snd_groan", a._synthesize_groan),
         ("snd_end_match", a._synthesize_end_of_match),
         ("snd_hurry", lambda return_bytes=False: a._synthesize_vosim_phrase("HURRY", 0.7, return_bytes=return_bytes)),
         ("snd_hard", lambda return_bytes=False: a._synthesize_vosim_phrase("HARD", 0.65, return_bytes=return_bytes)),
