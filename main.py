@@ -18,7 +18,7 @@ import collections
 import asyncio
 import sys
 # Set up logging and constants
-VERSION = "WinCurl 3, build 130: Project Grinch"
+VERSION = "WinCurl 3, build 131: Winter Encore"
 
 TRANSLATIONS = {
     'fr': {
@@ -123,11 +123,108 @@ TRANSLATIONS = {
         "Hi-Res Mode: ": "Mode Haute Rés. : ",
         "Smoothscale: ": "Lissage : ",
         "Holiday Pack: ": "Pack Fêtes : ",
+        "Winter Pack: ": "Pack Hiver : ",
         "FULL SANTA": "PÈRE NOËL",
         "SANTA HAT": "BONNET NOËL",
         "CANDY CANE ROCKS": "SUCRE D'ORGE",
+        "FULL WINTER": "HIVER COMPLET",
+        "PARTY HAT": "CHAPEAU FÊTE",
+        "FROST & CAKE": "GIVRE & GÂTEAU",
         "SNOWFALL": "NEIGE",
-        "HOLIDAY LIGHTS": "LUMIÈRES NOËL"
+        "HOLIDAY LIGHTS": "LUMIÈRES NOËL",
+        "NYE LIGHTS": "LUMIÈRES NOUVEL AN",
+        "LEVEL": "NIVEAU",
+        "SKILL POINTS": "POINTS DE COMP.",
+        "LAUNCH POWER": "PUISSANCE DE LANCER",
+        "Increases max throwing velocity": "Augmente la vitesse maximale de lancer",
+        "CURL CONTROL": "CONTRÔLE DU CURL",
+        "Improves stone curl responsiveness": "Améliore la réactivité du curl",
+        "TRAJECTORY PREVIEW": "APERÇU TRAJECTOIRE",
+        "Lengthens the aiming line": "Allonge la ligne de visée",
+        "Rink": "Patinoire",
+        "Next": "Suivant",
+        "Campaign Complete!": "Campagne terminée !",
+        "Tap anywhere...": "Touchez n'importe où...",
+        "Reward: One leftover slice of cake.": "Récompense : Un reste de part de gâteau.",
+        "Corporate Lobby": "Hall d'Entreprise",
+        "Crypto Mine Rink": "Patinoire Crypto",
+        "Social Media Hub": "Pôle Réseaux Sociaux",
+        "The War Room": "La Salle Tactique",
+        "AI Startup Arena": "Arène Startup IA",
+        "Metaverse Dome": "Dôme Métavers",
+        "Big Data Complex": "Complexe Big Data",
+        "Cloud Host Club": "Club Cloud",
+        "Coal Ash Foundry": "Fonderie Cendre",
+        "The FourElite": "Les Quatre Élite",
+        "I'm CEO Smogsworth, and I've just acquired your curling club.": "Je suis PDG Smogsworth, et je viens d'acquérir votre club.",
+        "I cancelled the New Year's Eve toast—and took the last corner piece of cake.": "J'ai annulé le toast du Nouvel An—et pris le dernier coin de gâteau.",
+        "Wait till you see our new winter parking garage over this sheet.": "Attendez de voir notre nouveau garage hivernal sur cette glace.",
+        "I've optimized my curling strategy through endless corporate synergies.": "J'ai optimisé ma stratégie par d'interminables synergies corporatives.",
+        "Let's get this over with, I have a midnight conference call.": "Finissons-en, j'ai une conférence à minuit.",
+        "We're melting the ice to liquid-cool our crypto rigs through January!": "On fait fondre la glace pour refroidir nos serveurs crypto tout janvier !",
+        "My blockchain runs on pure New Year's grid surges and stale frosting.": "Ma blockchain tourne sur les pics du Nouvel An et le vieux glaçage.",
+        "Your traditional curling club is standing in the way of decentralization.": "Votre club traditionnel bloque la décentralisation.",
+        "Fiat currency is dead. Welcome to the new digital economy.": "La monnaie fiduciaire est morte. Bienvenue dans l'économie numérique.",
+        "I'm going to blockchain you out of existence!": "Je vais vous blockchainer hors d'existence !",
+        "We're turning this winter rink into a 24/7 New Year's content house!": "On transforme cette patinoire d'hiver en studio du Nouvel An 24/7 !",
+        "I already live-streamed my sunglasses makeover under the midnight lights.": "J'ai déjà diffusé mon look lunettes de soleil sous les lumières de minuit.",
+        "Curling isn't viral enough unless we drop a ball at the hog line.": "Le curling n'est pas viral sans un décompte à la ligne de jeu.",
+        "Smash that subscribe button while I smash your frosted stones.": "Cliquez sur s'abonner pendant que j'éclate vos pierres givrées.",
+        "Don't forget to like, subscribe, and watch me win!": "N'oubliez pas d'aimer, vous abonner et me regarder gagner !",
+        "We are The FourElite. Your humble club sits on prime strategic ice.": "Nous sommes Les Quatre Élite. Votre club occupe une glace stratégique.",
+        "We even jammed your Rizon IRC rooms and hid the leftover party platter.": "On a même brouillé vos salons IRC Rizon et caché le plateau de fête.",
+        "Every stone trajectory has been charted in triplicate.": "Chaque trajectoire de pierre a été tracée en triple exemplaire.",
+        "Resistance is unapproved by the board.": "Toute résistance est rejetée par le conseil.",
+        "Prepare for precision tactical curling.": "Préparez-vous au curling tactique de précision.",
+        "My predictive AI models have solved curling—and the 120 FPS physics loop.": "Mes modèles d'IA ont résolu le curling—et la boucle physique 120 FPS.",
+        "Even your retro VOSIM voice synthesizer can't out-shout my data set.": "Même votre synthé vocal VOSIM rétro ne battra pas mes données.",
+        "Human error is a flaw we've completely engineered out of the game.": "L'erreur humaine est un défaut entièrement éliminé du jeu.",
+        "I have simulated this match 14 million times.": "J'ai simulé ce match 14 millions de fois.",
+        "Your defeat has a 99.9% probability.": "Votre défaite a une probabilité de 99,9 %.",
+        "Why curl in winter snow when the Metaverse never needs shoveling?": "Pourquoi curler dans la neige quand le Métavers n'a pas besoin de pelle ?",
+        "We're bulldozing this physical club to build a massive VR simulation center.": "On rase ce club physique pour bâtir un centre VR géant.",
+        "No French menus, no leftover cake crumbs—just pure polygons.": "Pas de menus français, pas de miettes de gâteau—que des polygones.",
+        "Physical friction is just a setting in my physics engine.": "La friction physique n'est qu'un réglage dans mon moteur.",
+        "I'm about to disconnect you!": "Je vais vous déconnecter !",
+        "This curling rink takes up too much prime real estate.": "Cette patinoire occupe trop d'espace immobilier de choix.",
+        "We're installing 10,000 server racks right where the button is.": "On installe 10 000 baies de serveurs pile sur le bouton.",
+        "I scraped your IRC server browser and archived every guard you threw.": "J'ai aspiré votre navigateur IRC et archivé chacune de vos gardes.",
+        "I have indexed every possible move you could make.": "J'ai indexé chaque coup que vous pourriez jouer.",
+        "Prepare to be formatted!": "Préparez-vous au formatage !",
+        "I am Syntax Terror, architect of the global data grid.": "Je suis Syntax Terror, architecte du réseau mondial de données.",
+        "I rewrote your Steam Controller haptics and stole your party-horn cheer.": "J'ai réécrit vos retours haptiques et volé votre trompette de fête.",
+        "Your archaic physical stones stand no chance against my cloud physics.": "Vos pierres archaïques n'ont aucune chance face à ma physique cloud.",
+        "I control the cloud, the data, and the clock to midnight.": "Je contrôle le cloud, les données et l'horloge jusqu'à minuit.",
+        "Prepare for a fatal exception!": "Préparez-vous à une exception fatale !",
+        "Think the winter encore was safe after the holidays?": "Vous pensiez le rappel hivernal à l'abri après les fêtes ?",
+        "I'm Ashburn, and I'm cranking every furnace in town to thaw your January sheet.": "Je suis Ashburn, et je pousse les chaudières pour faire fondre votre glace.",
+        "No more snowfall, no midnight confetti, not even lukewarm cake on the boards.": "Plus de neige, plus de confettis, même plus de gâteau tiède sur le bord.",
+        "Warm slush beats crisp pebble every time.": "La gadoue tiède bat toujours la glace vive.",
+        "Try curling on embers!": "Essayez de curler sur des braises !",
+        "Let's clean this up!": "Nettoyons tout ça !",
+        "For the environment!": "Pour l'environnement !",
+        "Recycle that!": "Recyclez ça !",
+        "Eco sweep!": "Balayage écolo !",
+        "Sustainable curling!": "Curling durable !",
+        "Sweeping out the old year!": "On balaie la vieille année !",
+        "Happy New Year—takeout!": "Bonne année—sortie !",
+        "Frosty handle, clean shot!": "Poignée givrée, tir propre !",
+        "Leftover cake fuels victory!": "Le reste de gâteau mène à la victoire !",
+        "Midnight curl precision!": "Précision de minuit !",
+        "Fresh ice, clean sweep!": "Glace fraîche, balayage net !",
+        "Winter encore strike!": "Frappe du rappel hivernal !",
+        "Save the winter sheet!": "Sauvons la glace d'hiver !",
+        "Zero emissions throw!": "Lancer zéro émission !",
+        "Protect the club!": "Protégeons le club !",
+        "Thanks for playing!": "Merci d'avoir joué !",
+        "(Click anywhere to return to menu)": "(Cliquez n'importe où pour revenir au menu)",
+        "A game by": "Un jeu de",
+        "Game Design & Art Direction": "Conception & Direction Artistique",
+        "Programming & AI Engineering": "Programmation & Ingénierie IA",
+        "Original Audio Synthesis": "Synthèse Audio Originale",
+        "Recent Milestones": "Jalons Récents",
+        "Canadian French & Winter Encore": "Français canadien & Rappel hivernal",
+        "Rizon IRC Browser & IBEX Haptics": "Navigateur IRC Rizon & Haptique IBEX"
     }
 }
 
@@ -983,7 +1080,31 @@ class WinCurlAudioEngine:
         return self._create_wav_sound(buf, SR, cache_key="end_match", return_bytes=return_bytes)
 
     def _synthesize_cheer(self, return_bytes=False):
-        return self._synthesize_vosim_phrase("CHEER", 3.5, return_bytes=return_bytes)
+        cached = self._get_cached_sound("nye_party_cheer_v1", return_bytes=return_bytes)
+        if cached:
+            return cached
+        SR = 22050
+        duration = 0.78
+        steps = int(SR * duration)
+        buf = bytearray(steps * 4)
+        for i in range(steps):
+            if i % 4000 == 0:
+                import time
+
+                time.sleep(0.001)
+            t = i / SR
+            # Soft midnight chime + slightly deflated party-horn buzz
+            bell_env = math.exp(-t * 5.2)
+            bell = (math.sin(2 * math.pi * 880.0 * t) * 0.45 + math.sin(2 * math.pi * 1318.5 * t) * 0.3) * bell_env
+            horn_t = max(0.0, t - 0.08)
+            horn_env = min(1.0, horn_t / 0.04) * math.exp(-horn_t * 3.8) if t > 0.08 else 0.0
+            horn_f = 252.0 - 38.0 * (horn_t / duration)
+            phase = (horn_t * horn_f) % 1.0
+            reed = math.tanh(((phase * 2.0 - 1.0) + math.sin(2 * math.pi * horn_f * 2.0 * horn_t) * 0.45) * 2.2) * 0.4
+            mixed = max(-0.9, min(0.9, bell * 0.45 + reed * horn_env * 0.55))
+            sample = int(mixed * 18000)
+            struct.pack_into("<hh", buf, i * 4, sample, sample)
+        return self._create_wav_sound(buf, SR, cache_key="nye_party_cheer_v1", return_bytes=return_bytes)
 
     def _synthesize_groan(self, return_bytes=False):
         cached = self._get_cached_sound("groan", return_bytes=return_bytes)
@@ -1573,7 +1694,9 @@ class WinCurlAudioEngine:
         self.ch_crowd.stop()
 
     def play_cheer(self):
-        pass # Removed for now
+        if not self.ch_crowd.get_busy() and isinstance(getattr(self, "snd_cheer", None), pygame.mixer.Sound):
+            self.ch_crowd.set_volume(0.4 * getattr(self, "master_volume", 1.0))
+            self.ch_crowd.play(self.snd_cheer)
 
     def play_groan(self):
         if not self.ch_crowd.get_busy() and getattr(self, "snd_groan", None):
@@ -1813,8 +1936,8 @@ class Crowd:
             return
         t = pygame.time.get_ticks() / 300.0
 
-        if mode == "HOLIDAY LIGHTS":
-            # BUILD 129: Twice the bulbs, a real wire, glow halos and a chasing pattern
+        if mode in ("NYE LIGHTS", "HOLIDAY LIGHTS"):
+            # BUILD 131 (Winter Encore): Midnight ice-blue & champagne bulbs with subtle spark glints
             base_w, base_h = surface.get_width(), surface.get_height()
             for side in (0, 1):
                 lx = (25 if side == 0 else base_w - 25) + offset_x
@@ -1822,11 +1945,15 @@ class Crowd:
                 for i, y in enumerate(range(-30, base_h + 30, 30)):
                     wob = 6 if i % 2 == 0 else -6
                     pts.append((lx + wob, y + offset_y))
-                pygame.draw.lines(surface, (20, 50, 25), False, pts, 2)
+                pygame.draw.lines(surface, (24, 38, 62), False, pts, 2)
                 for i, (x, y) in enumerate(pts):
-                    col = XMAS_COLORS[(i + side) % len(XMAS_COLORS)]
+                    col = NYE_COLORS[(i + side) % len(NYE_COLORS)]
                     lit = ((i + int(t * 2.5)) % 3) != 0
                     draw_xmas_bulb(surface, x, y + 4, col, lit)
+                    if lit and ((i + int(t * 1.5)) % 7 == 0):
+                        sp_r = 10 + int(3 * math.sin(t * 4.0 + i))
+                        pygame.draw.line(surface, (255, 240, 175), (int(x) - sp_r, int(y) - sp_r), (int(x) + sp_r, int(y) + sp_r), 1)
+                        pygame.draw.line(surface, (255, 240, 175), (int(x) - sp_r, int(y) + sp_r), (int(x) + sp_r, int(y) - sp_r), 1)
             return
 
         blit_seq = []
@@ -1841,10 +1968,11 @@ class Crowd:
             
         surface.blits(blit_seq)
 
-# --- BUILD 129/130: Holiday Pack helpers (pure procedural vector draws, no bitmaps) ---
+# --- BUILD 129-131: Winter Encore & Seasonal Pack helpers (pure procedural vector draws) ---
 XMAS_COLORS = [(255, 45, 45), (40, 230, 90), (70, 140, 255), (255, 205, 40), (255, 110, 220)]
 GRINCH_COLORS = [(40, 230, 90), (235, 45, 50), (110, 250, 95), (255, 210, 55), (28, 190, 70)]
-HOLIDAY_DLC_MODES = ["OFF", "SANTA HAT", "CANDY CANE ROCKS", "SNOWFALL", "FULL SANTA"]
+NYE_COLORS = [(110, 215, 255), (255, 215, 90), (235, 245, 255), (175, 145, 255), (255, 242, 185)]
+HOLIDAY_DLC_MODES = ["OFF", "PARTY HAT", "FROST & CAKE", "SNOWFALL", "FULL WINTER"]
 
 
 def draw_xmas_bulb(surface, x, y, color, lit=True, scale=1.0):
@@ -1869,14 +1997,14 @@ def draw_xmas_bulb(surface, x, y, color, lit=True, scale=1.0):
         pygame.draw.ellipse(surface, (255, 255, 255), (x - bw // 4, y + 4, max(2, bw // 3), max(3, bh // 3)))
 
 
-def draw_light_garland(surface, x0, x1, y, sag, count, t, phase=0, scale=1.0, colors=None):
+def draw_light_garland(surface, x0, x1, y, sag, count, t, phase=0, scale=1.0, colors=None, wire_color=(24, 38, 62)):
     """A sagging string of lights between (x0, y) and (x1, y)."""
-    palette = colors or XMAS_COLORS
+    palette = colors or NYE_COLORS
     pts = []
     for i in range(count + 1):
         p = i / count
         pts.append((x0 + (x1 - x0) * p, y + sag * 4 * p * (1 - p)))
-    pygame.draw.lines(surface, (20, 50, 25), False, pts, 3)
+    pygame.draw.lines(surface, wire_color, False, pts, 3)
     for i, (px, py) in enumerate(pts[1:-1], start=1):
         col = palette[(i + phase) % len(palette)]
         lit = math.sin(t * 3.0 + i * 1.7 + phase) > -0.4
@@ -1886,8 +2014,8 @@ def draw_light_garland(surface, x0, x1, y, sag, count, t, phase=0, scale=1.0, co
 class Snowfall:
     def __init__(self, count=110):
         self.flakes = [
-            [random.uniform(0, BASE_WIDTH), random.uniform(0, BASE_HEIGHT), random.uniform(1.5, 4.0), random.uniform(0, 6.28)]
-            for _ in range(count)
+            [random.uniform(0, BASE_WIDTH), random.uniform(0, BASE_HEIGHT), random.uniform(1.5, 4.0), random.uniform(0, 6.28), i % 7 == 0]
+            for i in range(count)
         ]
 
     def draw(self, surface, time_mult=1.0):
@@ -1898,40 +2026,110 @@ class Snowfall:
             f[0] += math.sin(t + f[3]) * 0.6 * time_mult
             if f[1] > h + 10:
                 f[1], f[0] = -10, random.uniform(0, BASE_WIDTH)
-            shade = 210 + int(f[2] * 10)
-            pygame.draw.circle(surface, (shade, shade, 255), (int(f[0]), int(f[1])), int(f[2]))
+            if f[4]:
+                # Subtle NYE shimmer fleck mixed into winter snow
+                col = NYE_COLORS[int(f[3] * 3) % len(NYE_COLORS)]
+                r = max(2, int(f[2] * 1.2))
+                pygame.draw.rect(surface, col, (int(f[0]) - r // 2, int(f[1]) - 1, r, max(2, r - 1)))
+            else:
+                shade = 210 + int(f[2] * 10)
+                pygame.draw.circle(surface, (shade, shade, 255), (int(f[0]), int(f[1])), int(f[2]))
+
+
+def draw_party_hat(surface, cx, cy, head_rw, head_rh):
+    """Slightly crooked winter/NYE party cone sitting cleanly on a head centred at (cx, cy)."""
+    base_y = cy - 6
+    tip = (cx + 5, cy - head_rh - 21)
+    left_pt = (cx - head_rw + 1, base_y)
+    right_pt = (cx + head_rw - 1, base_y - 2)
+    pygame.draw.polygon(surface, (36, 72, 138), [left_pt, tip, right_pt])
+    # Diagonal champagne-gold stripe across the cone
+    s1 = (cx - head_rw * 0.45, base_y - 7)
+    s2 = (cx + head_rw * 0.65, base_y - 12)
+    s3 = (cx + head_rw * 0.45, base_y - 16)
+    s4 = (cx - head_rw * 0.25, base_y - 11)
+    pygame.draw.polygon(surface, (245, 205, 85), [s1, s2, s3, s4])
+    pygame.draw.polygon(surface, (18, 36, 78), [left_pt, tip, right_pt], 2)
+    # Scrunched paper rim & slightly off-center pom-pom
+    pygame.draw.rect(surface, (225, 232, 245), (cx - head_rw, base_y - 4, head_rw * 2, 6), border_radius=3)
+    pygame.draw.circle(surface, (255, 230, 145), tip, 5)
+    pygame.draw.circle(surface, (180, 150, 75), tip, 5, 1)
 
 
 def draw_santa_hat(surface, cx, cy, head_rw, head_rh):
-    """Floppy Santa hat sitting cleanly on a head centred at (cx, cy)."""
-    base_y = cy - 5
-    tip = (cx + head_rw + 11, cy - head_rh + 2)
-    outer_pts = [
-        (cx - head_rw - 1, base_y),
-        (cx - head_rw + 3, cy - head_rh - 8),
-        (cx + 2, cy - head_rh - 17),
-        (cx + head_rw - 1, cy - head_rh - 9),
-        tip,
-        (cx + head_rw + 1, base_y),
-    ]
-    inner_pts = [
-        (cx - head_rw + 2, base_y - 1),
-        (cx - head_rw + 5, cy - head_rh - 6),
-        (cx + 2, cy - head_rh - 14),
-        (cx + head_rw - 2, cy - head_rh - 7),
-        (tip[0] - 2, tip[1]),
-        (cx + head_rw - 1, base_y - 1),
-    ]
-    pygame.draw.polygon(surface, (155, 12, 22), outer_pts)
-    pygame.draw.polygon(surface, (215, 28, 38), inner_pts)
-    pygame.draw.rect(surface, (210, 212, 220), (cx - head_rw - 3, base_y - 4, head_rw * 2 + 6, 9), border_radius=4)
-    pygame.draw.rect(surface, (245, 245, 250), (cx - head_rw - 2, base_y - 4, head_rw * 2 + 4, 7), border_radius=4)
-    pygame.draw.circle(surface, (245, 245, 250), tip, 6)
-    pygame.draw.circle(surface, (200, 200, 210), tip, 6, 1)
+    """Seasonal hat helper (Build 131 renders a crooked NYE/leftover-party cone)."""
+    draw_party_hat(surface, cx, cy, head_rw, head_rh)
+
+
+def draw_leftover_cake(surface, cx, cy, scale=1.0, fade=1.0, bg=(10, 12, 16)):
+    """Procedural homage to a lonely slice of leftover cake on a paper plate."""
+    def fc(col):
+        return lerp_color(bg, col, max(0.0, min(1.0, fade)))
+
+    cx, cy = int(cx), int(cy)
+    pw, ph = int(76 * scale), int(34 * scale)
+    # Paper plate + crimped outer ring
+    pygame.draw.ellipse(surface, fc((165, 175, 190)), (cx - pw // 2, cy - ph // 2 + int(3 * scale), pw, ph))
+    pygame.draw.ellipse(surface, fc((238, 242, 248)), (cx - pw // 2, cy - ph // 2, pw, ph))
+    pygame.draw.ellipse(surface, fc((205, 214, 226)), (cx - int(pw * 0.4), cy - int(ph * 0.36), int(pw * 0.8), int(ph * 0.72)), 1)
+
+    # Tiny plastic fork beside the slice
+    fx0, fy0 = cx + int(14 * scale), cy + int(5 * scale)
+    pygame.draw.line(surface, fc((215, 222, 232)), (fx0, fy0), (fx0 + int(18 * scale), fy0 - int(7 * scale)), max(1, int(2 * scale)))
+    pygame.draw.line(surface, fc((185, 192, 204)), (fx0 - int(2 * scale), fy0 - int(1 * scale)), (fx0 + int(3 * scale), fy0 + int(3 * scale)), max(1, int(2 * scale)))
+
+    # Exposed dry yellow sponge wedge + pale frosting top
+    sx, sy = cx - int(18 * scale), cy - int(15 * scale)
+    sw, sh = int(30 * scale), int(18 * scale)
+    pygame.draw.polygon(
+        surface,
+        fc((222, 194, 132)),
+        [(sx, sy + sh), (sx + sw, sy + sh + int(3 * scale)), (sx + sw, sy + int(6 * scale)), (sx, sy + int(4 * scale))],
+    )
+    # Subtle middle jam/icing seam
+    pygame.draw.line(surface, fc((195, 165, 118)), (sx + 1, sy + sh // 2 + int(2 * scale)), (sx + sw - 1, sy + sh // 2 + int(4 * scale)), max(1, int(2 * scale)))
+    # Top pale frost-blue icing + smudged piping corner
+    pygame.draw.polygon(
+        surface,
+        fc((210, 232, 250)),
+        [(sx - int(2 * scale), sy + int(5 * scale)), (sx + int(10 * scale), sy - int(3 * scale)), (sx + sw + int(2 * scale), sy + int(2 * scale)), (sx + sw, sy + int(8 * scale))],
+    )
+    pygame.draw.line(surface, fc((110, 175, 235)), (sx + int(8 * scale), sy - int(2 * scale)), (sx + sw, sy + int(2 * scale)), max(1, int(2 * scale)))
+    # Sparse sprinkles
+    for dx, dy, scol in ((4, 3, (235, 110, 130)), (15, 2, (245, 205, 85)), (21, 5, (115, 185, 245))):
+        pygame.draw.circle(surface, fc(scol), (sx + int(dx * scale), sy + int(dy * scale)), max(1, int(1.6 * scale)))
+    # Crooked single re-lit candle with tiny flicker
+    kx, ky = sx + int(14 * scale), sy + int(1 * scale)
+    pygame.draw.line(surface, fc((245, 135, 155)), (kx, ky), (kx + int(2 * scale), ky - int(11 * scale)), max(2, int(2.5 * scale)))
+    pygame.draw.circle(surface, fc((255, 210, 80)), (kx + int(2 * scale), ky - int(13 * scale)), max(1, int(2.2 * scale)))
+
+
+def draw_nye_ball_drop(surface, cx, top_y, t):
+    """Subtle NYE midnight ball drop mast + twinkling faceted sphere."""
+    cx, top_y = int(cx), int(top_y)
+    mast_h = 136
+    drop_prog = 0.5 + 0.42 * math.sin(t * 0.45)
+    ball_y = top_y + int(28 + drop_prog * (mast_h - 54))
+    pygame.draw.line(surface, (95, 115, 145), (cx, top_y), (cx, top_y + mast_h), 3)
+    pygame.draw.circle(surface, (235, 245, 255), (cx, top_y + 4), 5)
+    pygame.draw.rect(surface, (75, 95, 130), (cx - 14, top_y + mast_h - 4, 28, 6), border_radius=2)
+    # Soft outer shimmer rays
+    ray_r = 32 + int(5 * math.sin(t * 4.5))
+    pygame.draw.line(surface, (110, 195, 245), (cx - ray_r, ball_y), (cx + ray_r, ball_y), 1)
+    pygame.draw.line(surface, (255, 220, 120), (cx, ball_y - ray_r), (cx, ball_y + ray_r), 1)
+    # Faceted champagne & ice sphere
+    pygame.draw.circle(surface, (38, 62, 108), (cx, ball_y), 22)
+    pygame.draw.circle(surface, (220, 238, 255), (cx, ball_y), 21, 2)
+    for idx in range(8):
+        ang = t * 1.4 + idx * (math.pi * 2 / 8)
+        fx = cx + int(math.cos(ang) * 12)
+        fy = ball_y + int(math.sin(ang * 1.3) * 11)
+        fcol = NYE_COLORS[idx % len(NYE_COLORS)] if math.sin(t * 5.0 + idx) > -0.2 else (90, 120, 165)
+        pygame.draw.circle(surface, fcol, (fx, fy), 3)
 
 
 class PresentBox:
-    """Procedural vector present box (body + lid + bow) with zero preloaded bitmaps."""
+    """Procedural vector January clamshell & NYE crate (leftover slab + midnight ribbon)."""
     W, H = 300, 170
     BG = (10, 12, 16)
 
@@ -1946,27 +2144,35 @@ class PresentBox:
         x0 = int(cx - W // 2 + shake)
         y0 = int(top)
         rib_w = max(8, int(40 * (W / cls.W)))
-        # Build 130 (Project Grinch): lush emerald/Grinch green wrapping paper with festive red ribbon
-        pygame.draw.rect(surface, cls._fade_col((34, 152, 58), fade), (x0, y0, W, H), border_radius=10)
-        pygame.draw.rect(surface, cls._fade_col((22, 112, 42), fade), (x0, y0 + H // 2, W, H - H // 2), border_bottom_left_radius=10, border_bottom_right_radius=10)
-        # Subtle festive red side trim bands near bottom edge
-        trim_h = max(4, int(10 * (H / cls.H)))
-        pygame.draw.rect(surface, cls._fade_col((175, 24, 38), fade), (x0 + 4, y0 + H - trim_h - 4, W - 8, trim_h), border_radius=4)
-        # Festive crimson red vertical ribbon with bright highlight & thin gold edge
+        # Midnight-navy base crate holding a frosted leftover sheet cake slab
+        pygame.draw.rect(surface, cls._fade_col((32, 46, 78), fade), (x0, y0, W, H), border_radius=10)
+        pygame.draw.rect(surface, cls._fade_col((22, 32, 56), fade), (x0, y0 + H // 2, W, H - H // 2), border_bottom_left_radius=10, border_bottom_right_radius=10)
+        # Pale sheet cake peek inside upper half (missing corner notch on the right)
+        cake_x = x0 + max(10, int(W * 0.08))
+        cake_y = y0 + max(8, int(H * 0.14))
+        cake_w = max(16, int(W * 0.62))
+        cake_h = max(10, int(H * 0.48))
+        pygame.draw.rect(surface, cls._fade_col((222, 194, 134), fade), (cake_x, cake_y + 6, cake_w, cake_h), border_radius=4)
+        pygame.draw.rect(surface, cls._fade_col((212, 234, 252), fade), (cake_x, cake_y, cake_w, max(6, cake_h // 2)), border_radius=4)
+        pygame.draw.line(surface, cls._fade_col((105, 175, 235), fade), (cake_x + 4, cake_y + 4), (cake_x + cake_w - 4, cake_y + 4), max(1, int(3 * fade)))
+        # Crooked single candle & tiny sprinkles on the cake
+        if W > 90:
+            kx, ky = cake_x + int(cake_w * 0.35), cake_y
+            pygame.draw.line(surface, cls._fade_col((245, 135, 155), fade), (kx, ky), (kx + 3, ky - int(16 * fade)), max(2, int(4 * fade)))
+            pygame.draw.circle(surface, cls._fade_col((255, 215, 95), fade), (kx + 3, ky - int(19 * fade)), max(1, int(3 * fade)))
+        # Champagne-gold vertical ribbon
         rx = int(cx + shake) - rib_w // 2
-        pygame.draw.rect(surface, cls._fade_col((250, 205, 65), fade), (rx - 2, y0, rib_w + 4, H))
-        pygame.draw.rect(surface, cls._fade_col((210, 30, 44), fade), (rx, y0, rib_w, H))
-        pygame.draw.rect(surface, cls._fade_col((245, 90, 98), fade), (rx, y0, max(2, rib_w // 5), H))
-        # Grinch-lime and crimson snowflake dots spread evenly across both halves
-        dot_green = cls._fade_col((125, 248, 115), fade)
-        dot_red = cls._fade_col((235, 55, 65), fade)
+        pygame.draw.rect(surface, cls._fade_col((150, 195, 245), fade), (rx - 2, y0, rib_w + 4, H))
+        pygame.draw.rect(surface, cls._fade_col((235, 192, 68), fade), (rx, y0, rib_w, H))
+        pygame.draw.rect(surface, cls._fade_col((255, 235, 155), fade), (rx, y0, max(2, rib_w // 5), H))
+        # Subtle NYE shimmer dots & frosting sprinkles
         for i in range(14):
             px = x0 + 22 + ((89 * i + 23) % max(1, W - 44))
             py = y0 + 18 + ((67 * i + 17) % max(1, H - 46))
             if abs(px - (cx + shake)) > rib_w:
-                dot_col = dot_red if i % 3 == 0 else dot_green
-                pygame.draw.circle(surface, dot_col, (int(px), int(py)), max(1, int(3.5 * fade)))
-        pygame.draw.rect(surface, cls._fade_col((10, 62, 22), fade), (x0, y0, W, H), 3, border_radius=10)
+                dot_col = cls._fade_col(NYE_COLORS[i % len(NYE_COLORS)], fade)
+                pygame.draw.circle(surface, dot_col, (int(px), int(py)), max(1, int(3.2 * fade)))
+        pygame.draw.rect(surface, cls._fade_col((135, 185, 235), fade), (x0, y0, W, H), 3, border_radius=10)
 
     @classmethod
     def draw_lid(cls, surface, cx, cy, angle_deg=0.0, fade=1.0):
@@ -1982,16 +2188,16 @@ class PresentBox:
         hl_pts = rot([(-hw + 5, -hh + 4), (hw - 5, -hh + 4), (hw - 5, -hh + 14), (-hw + 5, -hh + 14)])
         rib_trim_pts = rot([(-23, -hh), (23, -hh), (23, hh), (-23, hh)])
         rib_pts = rot([(-20, -hh), (20, -hh), (20, hh), (-20, hh)])
-        pygame.draw.polygon(surface, cls._fade_col((44, 178, 70), fade), lid_pts)
-        pygame.draw.polygon(surface, cls._fade_col((86, 215, 108), fade), hl_pts)
-        pygame.draw.polygon(surface, cls._fade_col((250, 205, 65), fade), rib_trim_pts)
-        pygame.draw.polygon(surface, cls._fade_col((210, 30, 44), fade), rib_pts)
-        pygame.draw.polygon(surface, cls._fade_col((10, 62, 22), fade), lid_pts, 3)
+        pygame.draw.polygon(surface, cls._fade_col((68, 102, 152), fade), lid_pts)
+        pygame.draw.polygon(surface, cls._fade_col((145, 185, 235), fade), hl_pts)
+        pygame.draw.polygon(surface, cls._fade_col((150, 195, 245), fade), rib_trim_pts)
+        pygame.draw.polygon(surface, cls._fade_col((235, 192, 68), fade), rib_pts)
+        pygame.draw.polygon(surface, cls._fade_col((185, 215, 250), fade), lid_pts, 3)
 
-        # Festive red bow loops + center knot rotated with the lid
-        bow_dark = cls._fade_col((155, 18, 30), fade)
-        bow_red = cls._fade_col((225, 38, 52), fade)
-        bow_hi = cls._fade_col((255, 115, 120), fade)
+        # Champagne-gold bow loops + center knot rotated with the lid
+        bow_dark = cls._fade_col((170, 130, 35), fade)
+        bow_gold = cls._fade_col((245, 205, 85), fade)
+        bow_hi = cls._fade_col((255, 242, 180), fade)
         for sx in (-1, 1):
             loop_pts = []
             for a_i in range(12):
@@ -2001,7 +2207,7 @@ class PresentBox:
                 loop_pts.append((lx, ly))
             pygame.draw.polygon(surface, bow_dark, rot(loop_pts))
             inner_pts = [(px * 0.8 + sx * 6, py * 0.8 - hh * 0.2 - 3) for px, py in loop_pts]
-            pygame.draw.polygon(surface, bow_red, rot(inner_pts))
+            pygame.draw.polygon(surface, bow_gold, rot(inner_pts))
         knot = rot([(0, -hh - 2)])[0]
         pygame.draw.circle(surface, bow_hi, (int(knot[0]), int(knot[1])), 15)
         pygame.draw.circle(surface, bow_dark, (int(knot[0]), int(knot[1])), 15, 2)
@@ -2067,7 +2273,7 @@ class ThreeDStone:
             surface.blit(self.cached_surf, (bx - 300, by - 310))
             return
 
-        # BUILD 130 (Project Grinch): The rock bursts out of a green & red Christmas present above the menu buttons
+        # BUILD 131 (Winter Encore): The rock bursts out of a midnight crate & leftover cake clamshell
         box_cx, box_top = center_x, center_y + 2  # sits cleanly below STATUS & above Story Mode (420)
         shake = 0
         if 0.15 < intro_t < 0.78:
@@ -2100,16 +2306,16 @@ class ThreeDStone:
                 lcy = (box_top - 10) - 340 * p + 420 * p * p
                 PresentBox.draw_lid(surface, lcx, lcy, angle_deg=-p * 155, fade=1.0 - p)
 
-        # Confetti / sparkle burst (Build 130 Project Grinch green & red palette)
+        # Confetti / sparkle burst (Build 131 Winter Encore champagne & frost palette)
         if 0.75 < intro_t < 2.25:
             q = (intro_t - 0.75) / 1.5
-            rng = random.Random(130)
+            rng = random.Random(131)
             for i in range(44):
                 ang = rng.uniform(math.pi * 1.1, math.pi * 1.9)
                 spd = rng.uniform(220, 560)
                 px = box_cx + math.cos(ang) * spd * q
                 py = box_top + math.sin(ang) * spd * q + 420 * q * q
-                col = lerp_color((10, 12, 16), GRINCH_COLORS[i % len(GRINCH_COLORS)], 1.0 - q)
+                col = lerp_color((10, 12, 16), NYE_COLORS[i % len(NYE_COLORS)], 1.0 - q)
                 r = max(1, int(6 * (1 - q)))
                 pygame.draw.circle(surface, col, (int(px), int(py)), r)
 
@@ -2159,18 +2365,17 @@ class Stone:
 
         pygame.draw.circle(s, color, (self.radius + 5, self.radius + 5), self.radius - 4, 6)
         if getattr(Stone, "candy_cane", False):
-            # BUILD 129 Holiday Pack: candy-cane striped running band
+            # BUILD 131 Winter Encore: frosted icing rim & sparse sprinkle band
             c0 = self.radius + 5
-            for k in range(0, 16, 2):
-                a0 = k * math.pi / 8
-                pts = []
-                for j in range(6):
-                    a = a0 + (math.pi / 8) * j / 5
-                    pts.append((c0 + math.cos(a) * (self.radius - 1), c0 + math.sin(a) * (self.radius - 1)))
-                for j in range(5, -1, -1):
-                    a = a0 + 0.25 + (math.pi / 8) * j / 5
-                    pts.append((c0 + math.cos(a) * (self.radius - 7), c0 + math.sin(a) * (self.radius - 7)))
-                pygame.draw.polygon(s, (250, 250, 250), pts)
+            pygame.draw.circle(s, (235, 245, 255), (c0, c0), self.radius - 1, 2)
+            sprinkle_cols = [(110, 210, 255), (255, 210, 90), (245, 130, 165), (250, 250, 255)]
+            for k in range(12):
+                a = k * (math.pi * 2 / 12) + 0.15
+                sx = int(c0 + math.cos(a) * (self.radius - 4))
+                sy = int(c0 + math.sin(a) * (self.radius - 4))
+                ex = int(c0 + math.cos(a + 0.12) * (self.radius - 6))
+                ey = int(c0 + math.sin(a + 0.12) * (self.radius - 6))
+                pygame.draw.line(s, sprinkle_cols[k % len(sprinkle_cols)], (sx, sy), (ex, ey), 2)
         # Highlight ring for 3D depth
         pygame.draw.circle(
             s,
@@ -2676,10 +2881,10 @@ STORY_RINKS = [
         "color": (255, 50, 50),
         "intro_dialog": [
             "I'm CEO Smogsworth, and I've just acquired your curling club.",
-            "This entire building is being demolished to build our new corporate parking garage.",
-            "You think you can stop me? I'm wearing a $5,000 suit!",
+            "I cancelled the New Year's Eve toast—and took the last corner piece of cake.",
+            "Wait till you see our new winter parking garage over this sheet.",
             "I've optimized my curling strategy through endless corporate synergies.",
-            "Let's get this over with, I have a tee time at 4.",
+            "Let's get this over with, I have a midnight conference call.",
         ],
         "win_dialog": ["My suit is ruined! My stock options! I'll buy you out!", "This was not in the quarterly projections!"],
         "taunts": [
@@ -2715,8 +2920,8 @@ STORY_RINKS = [
         "boss": "Tremor",
         "color": (200, 180, 50),
         "intro_dialog": [
-            "We're melting the ice to liquid-cool our crypto rigs!",
-            "Do you have any idea how many CurlCoins I'm mining?",
+            "We're melting the ice to liquid-cool our crypto rigs through January!",
+            "My blockchain runs on pure New Year's grid surges and stale frosting.",
             "Your traditional curling club is standing in the way of decentralization.",
             "Fiat currency is dead. Welcome to the new digital economy.",
             "I'm going to blockchain you out of existence!",
@@ -2757,10 +2962,10 @@ STORY_RINKS = [
         "boss": "Poly Mer",
         "color": (220, 100, 150),
         "intro_dialog": [
-            "We're turning this place into a giant content house!",
-            "Curling isn't viral enough. We need TikTok dances on the ice!",
-            "I'm live-streaming my victory to millions of followers right now.",
-            "Make sure to smash that subscribe button while I smash your stones.",
+            "We're turning this winter rink into a 24/7 New Year's content house!",
+            "I already live-streamed my sunglasses makeover under the midnight lights.",
+            "Curling isn't viral enough unless we drop a ball at the hog line.",
+            "Smash that subscribe button while I smash your frosted stones.",
             "Don't forget to like, subscribe, and watch me win!",
         ],
         "win_dialog": ["I'm losing followers! My engagement is tanking!", "I'm being cancelled!"],
@@ -2795,13 +3000,40 @@ STORY_RINKS = [
         "personality": "defensive",
     },
     {
+        "name": "The War Room",
+        "boss": "The FourElite",
+        "color": (160, 110, 75),
+        "intro_dialog": [
+            "We are The FourElite. Your humble club sits on prime strategic ice.",
+            "We even jammed your Rizon IRC rooms and hid the leftover party platter.",
+            "Every stone trajectory has been charted in triplicate.",
+            "Resistance is unapproved by the board.",
+            "Prepare for precision tactical curling.",
+        ],
+        "win_dialog": ["Board adjourned! Tactical withdrawal!", "Who leaked our curling playbook?!"],
+        "taunts": [
+            "Calculated strike!",
+            "Approved by committee!",
+            "Defensive perimeter set!",
+            "Target acquired!",
+            "Four-to-one advantage!",
+            "Protocol enforced!",
+            "Outmaneuvered!",
+            "Tactical guard deployed!",
+            "Executive veto!",
+            "Classified shot!",
+        ],
+        "difficulty": 6,
+        "personality": "balanced",
+    },
+    {
         "name": "AI Startup Arena",
         "boss": "Dr. Sludge",
         "color": (150, 200, 150),
         "intro_dialog": [
-            "My predictive AI models have solved curling.",
+            "My predictive AI models have solved curling—and the 120 FPS physics loop.",
+            "Even your retro VOSIM voice synthesizer can't out-shout my data set.",
             "Human error is a flaw we've completely engineered out of the game.",
-            "We're replacing the ice with a massive neural network cooling system.",
             "I have simulated this match 14 million times.",
             "Your defeat has a 99.9% probability.",
         ],
@@ -2840,9 +3072,9 @@ STORY_RINKS = [
         "boss": "Timber Baroness",
         "color": (100, 50, 150),
         "intro_dialog": [
-            "Why curl in the real world when the Metaverse is so much better?",
+            "Why curl in winter snow when the Metaverse never needs shoveling?",
             "We're bulldozing this physical club to build a massive VR simulation center.",
-            "Put on the headset and accept the new digital reality.",
+            "No French menus, no leftover cake crumbs—just pure polygons.",
             "Physical friction is just a setting in my physics engine.",
             "I'm about to disconnect you!",
         ],
@@ -2883,7 +3115,7 @@ STORY_RINKS = [
         "intro_dialog": [
             "This curling rink takes up too much prime real estate.",
             "We're installing 10,000 server racks right where the button is.",
-            "Your data belongs to us now.",
+            "I scraped your IRC server browser and archived every guard you threw.",
             "I have indexed every possible move you could make.",
             "Prepare to be formatted!",
         ],
@@ -2923,9 +3155,9 @@ STORY_RINKS = [
         "color": (120, 150, 200),
         "intro_dialog": [
             "I am Syntax Terror, architect of the global data grid.",
-            "This pathetic analog club is standing in the way of my server expansion.",
-            "Your archaic physical stones stand no chance against my optimized algorithms.",
-            "I control the cloud, the data, and the physics of this rink.",
+            "I rewrote your Steam Controller haptics and stole your party-horn cheer.",
+            "Your archaic physical stones stand no chance against my cloud physics.",
+            "I control the cloud, the data, and the clock to midnight.",
             "Prepare for a fatal exception!",
         ],
         "win_dialog": ["Server offline! My ping is spiking! Nooo!", "Kernel panic!"],
@@ -2950,6 +3182,34 @@ STORY_RINKS = [
             "Blue screen of death!",
         ],
         "difficulty": 10,
+        "personality": "balanced",
+    },
+    {
+        "name": "Coal Ash Foundry",
+        "boss": "Ashburn",
+        "color": (235, 110, 45),
+        "intro_dialog": [
+            "Think the winter encore was safe after the holidays?",
+            "I'm Ashburn, and I'm cranking every furnace in town to thaw your January sheet.",
+            "No more snowfall, no midnight confetti, not even lukewarm cake on the boards.",
+            "Warm slush beats crisp pebble every time.",
+            "Try curling on embers!",
+        ],
+        "win_dialog": ["My furnace is frosted over! You froze me out!", "The ice held!"],
+        "taunts": [
+            "Turn up the heat!",
+            "Melting your winter!",
+            "Watch that ice thaw!",
+            "Ash to ash!",
+            "Scorching takeout!",
+            "No snow left here!",
+            "Midnight embers!",
+            "Too hot to sweep!",
+            "Goodbye frost!",
+            "Simmering shot!",
+        ],
+        "difficulty": 10,
+        "personality": "aggressive",
     },
 ]
 
@@ -3064,8 +3324,8 @@ class WinCurl3:
         # Render at exactly 2x scale (210) to bypass SDL_ttf hinting clipping bugs on the top edge of letters like "C".
         ss_font = CachedFont(pygame.font.Font(None, 240))
         ss_white = ss_font.render(t_text, True, WHITE)
-        # Build 130 (Project Grinch): festive pine-green title outline
-        ss_outline = ss_font.render(t_text, True, (18, 125, 48))
+        # Build 131 (Winter Encore): icy midnight-cyan title outline
+        ss_outline = ss_font.render(t_text, True, (28, 108, 178))
 
         # Smoothscale down by exactly half to get a pristine, unclipped 105-point title
         target_size = (ss_white.get_width() // 2, ss_white.get_height() // 2)
@@ -3326,12 +3586,6 @@ class WinCurl3:
         self.house_pos = pygame.math.Vector2(BASE_WIDTH // 2, (BASE_HEIGHT // 2) + 100 - 650)
         self.hack_pos = pygame.math.Vector2(BASE_WIDTH // 2, (BASE_HEIGHT // 2) + 100 + 650)
         self.curler_anim = AnimatedCurler(self.hack_pos)
-        for rink in STORY_RINKS:
-            if "avatar_base64" in rink:
-                try:
-                    self.curler_anim.get_pixel_portrait(rink["avatar_base64"])
-                except Exception:
-                    pass
         self.starfield = Starfield(count=50 if IS_ANDROID else 150)
         self.crowd = Crowd(BASE_WIDTH, BASE_HEIGHT)
         if self.is_4k:
@@ -3385,14 +3639,14 @@ class WinCurl3:
             {"id": "hair_color", "y": 930, "text": "Hair Colour:", "color": (150, 180, 200), "scale": 1.0},
             {"id": "ring_color", "y": 1020, "text": "Ring Color:", "color": (150, 180, 200), "scale": 1.0},
             {"id": "crowd", "y": 1110, "text": "Crowd:", "color": (150, 180, 200), "scale": 1.0},
-            {"id": "holiday", "y": 1200, "text": "Holiday Pack:", "color": (40, 130, 70), "scale": 1.0},
+            {"id": "holiday", "y": 1200, "text": "Winter Pack:", "color": (55, 115, 175), "scale": 1.0},
             {"id": "hi_res_mode", "y": 1290, "text": "Hi-Res Mode:", "color": TEAM_YELLOW, "scale": 1.0},
             {"id": "smoothscale", "y": 1380, "text": "Smoothscale:", "color": TEAM_YELLOW, "scale": 1.0},
             {"id": "update", "y": 1470, "text": "Check for update", "color": (150, 200, 255), "scale": 1.0},
             {"id": "back", "y": 1560, "text": "Back", "color": HOUSE_RED, "scale": 1.0},
         ]
         self.crowd_mode = getattr(self, "crowd_mode", "ON")
-        self.holiday_dlc = getattr(self, "holiday_dlc", "FULL SANTA")
+        self.holiday_dlc = getattr(self, "holiday_dlc", "FULL WINTER")
         self.apply_holiday_dlc()
         self.last_hovered = None
 
@@ -3523,6 +3777,9 @@ class WinCurl3:
         pygame.draw.polygon(self.static_ice_surface, (20, 20, 22), right_pad)
         pygame.draw.polygon(self.static_ice_surface, (60, 60, 65), right_pad, 2)
 
+        # Subtle leftover cake plate on the lower-left apron (clear of UI & active sheet)
+        draw_leftover_cake(self.static_ice_surface, 135, self.hack_pos.y + 88, scale=0.72, bg=ICE_COLOR)
+
         overlay = pygame.Surface((BASE_WIDTH, BASE_HEIGHT), pygame.SRCALPHA).convert_alpha()
         overlay.fill((235, 245, 255, 15))
         self.static_ice_surface.blit(overlay, (0, 0))
@@ -3588,8 +3845,9 @@ class WinCurl3:
                     except:
                         self.current_language = 'en'
                 self.hi_res_mode = data.get("hi_res_mode", False)
-                self.crowd_mode = data.get("crowd_mode", "ON")
-                self.holiday_dlc = data.get("holiday_dlc", "FULL SANTA")
+                crowd_val = data.get("crowd_mode", "ON")
+                self.crowd_mode = "NYE LIGHTS" if crowd_val == "HOLIDAY LIGHTS" else crowd_val
+                self.holiday_dlc = data.get("holiday_dlc", "FULL WINTER")
                 self.apply_holiday_dlc()
 
                 if "slots" in data:
@@ -3606,6 +3864,19 @@ class WinCurl3:
                     self.local_slots_data = data["local_slots"]
         except:
             print("No previous save file found, starting fresh.")
+
+        if not self.current_language:
+            import locale
+            try:
+                loc, _ = locale.getlocale()
+                if not loc:
+                    loc = os.environ.get("LANG", "")
+                if loc and loc.lower().startswith('fr'):
+                    self.current_language = 'fr'
+                else:
+                    self.current_language = 'en'
+            except:
+                self.current_language = 'en'
 
         self.load_slot(self.active_slot)
 
@@ -3695,7 +3966,8 @@ class WinCurl3:
                 "lighter_filter": getattr(self, "lighter_filter", False),
                 "hi_res_mode": getattr(self, "hi_res_mode", False),
                 "crowd_mode": getattr(self, "crowd_mode", "ON"),
-                "holiday_dlc": getattr(self, "holiday_dlc", "FULL SANTA"),
+                "holiday_dlc": getattr(self, "holiday_dlc", "FULL WINTER"),
+                "language": getattr(self, "current_language", "en"),
                 "master_vol": getattr(self.audio, "master_volume", 1.0) if getattr(self, "audio", None) else 1.0,
             }
             import os
@@ -3835,17 +4107,24 @@ class WinCurl3:
         self.menu_intro_t0 = None  # replay the present-box unwrap
 
     def apply_holiday_dlc(self):
-        mode = getattr(self, "holiday_dlc", "FULL SANTA")
+        legacy_map = {
+            "FULL SANTA": "FULL WINTER",
+            "SANTA HAT": "PARTY HAT",
+            "CANDY CANE ROCKS": "FROST & CAKE",
+        }
+        mode = getattr(self, "holiday_dlc", "FULL WINTER")
+        mode = legacy_map.get(mode, mode)
         if mode not in HOLIDAY_DLC_MODES:
-            mode = self.holiday_dlc = "FULL SANTA"
-        AnimatedCurler.santa_hat = mode in ("SANTA HAT", "FULL SANTA")
-        cane = mode in ("CANDY CANE ROCKS", "FULL SANTA")
+            mode = "FULL WINTER"
+        self.holiday_dlc = mode
+        AnimatedCurler.santa_hat = mode in ("PARTY HAT", "FULL WINTER")
+        cane = mode in ("FROST & CAKE", "FULL WINTER")
         if getattr(Stone, "candy_cane", False) != cane:
             Stone.candy_cane = cane
             if Stone.cached_red_base is not None:
                 Stone.cached_red_base = None
                 Stone(0, 0, 0)  # re-render shared stone caches
-        self.snow_on = mode in ("SNOWFALL", "FULL SANTA")
+        self.snow_on = mode in ("SNOWFALL", "FULL WINTER")
 
     def reset_match(self):
         self.score = {0: [0] * 8, 1: [0] * 8}
@@ -5107,15 +5386,17 @@ class WinCurl3:
                 self.snowfall = Snowfall()
             self.snowfall.draw(self.canvas, getattr(self, "time_mult", 1.0))
         self.menu_stone.draw(self.canvas, cx, 300 + self.menu_dy, self.get_pointer_pos(), intro_t)
-        # BUILD 130 (Project Grinch): Christmas light garlands favoring green & red
-        draw_light_garland(self.canvas, -20, cx, 20 + self.menu_dy, 70, 12, t_ms, 0, colors=GRINCH_COLORS)
-        draw_light_garland(self.canvas, cx, BASE_WIDTH + 20, 20 + self.menu_dy, 70, 12, t_ms, 2, colors=GRINCH_COLORS)
+        # BUILD 131 (Winter Encore): NYE midnight ball drop, leftover cake plate, & frosty garlands
+        draw_nye_ball_drop(self.canvas, BASE_WIDTH - 175, 168 + self.menu_dy, t_ms)
+        draw_leftover_cake(self.canvas, 175, 240 + self.menu_dy, scale=1.05, bg=(10, 12, 16))
+        draw_light_garland(self.canvas, -20, cx, 20 + self.menu_dy, 70, 12, t_ms, 0, colors=NYE_COLORS)
+        draw_light_garland(self.canvas, cx, BASE_WIDTH + 20, 20 + self.menu_dy, 70, 12, t_ms, 2, colors=NYE_COLORS)
         for side_x, phase in ((24, 0), (BASE_WIDTH - 24, 2)):
             edge_pts = [(side_x + (5 if i % 2 == 0 else -5), y) for i, y in enumerate(range(130, BASE_HEIGHT - 40, 52))]
             if len(edge_pts) >= 2:
-                pygame.draw.lines(self.canvas, (20, 50, 25), False, edge_pts, 2)
+                pygame.draw.lines(self.canvas, (24, 38, 62), False, edge_pts, 2)
                 for i, (lx, ly) in enumerate(edge_pts):
-                    col = GRINCH_COLORS[(i + phase) % len(GRINCH_COLORS)]
+                    col = NYE_COLORS[(i + phase) % len(NYE_COLORS)]
                     lit = ((i + int(t_ms * 3.0)) % 3) != 0
                     draw_xmas_bulb(self.canvas, lx, ly, col, lit, 0.9)
 
@@ -5132,11 +5413,12 @@ class WinCurl3:
         self.title_rainbow_frame.blit(self.rainbow_grad, (-offset, 0), special_flags=pygame.BLEND_RGB_MULT)
         self.canvas.blit(self.title_rainbow_frame, (bx, by))
 
-        # Project Grinch subtitle badge
-        grinch_shd = self.small_font.render("PROJECT GRINCH  •  BUILD 130", True, (10, 40, 18))
-        grinch_lbl = self.small_font.render("PROJECT GRINCH  •  BUILD 130", True, (95, 235, 110))
-        self.canvas.blit(grinch_shd, (cx - grinch_lbl.get_width() // 2 + 2, 160 + self.menu_dy + 2))
-        self.canvas.blit(grinch_lbl, (cx - grinch_lbl.get_width() // 2, 160 + self.menu_dy))
+        # Winter Encore subtitle badge
+        badge_txt = "NEW YEAR ENCORE  •  BUILD 131"
+        encore_shd = self.small_font.render(badge_txt, True, (12, 24, 48))
+        encore_lbl = self.small_font.render(badge_txt, True, (135, 225, 255))
+        self.canvas.blit(encore_shd, (cx - encore_lbl.get_width() // 2 + 2, 160 + self.menu_dy + 2))
+        self.canvas.blit(encore_lbl, (cx - encore_lbl.get_width() // 2, 160 + self.menu_dy))
 
         status_string = (
             f"STATUS: ERROR - {self.net.connection_error}"
@@ -5563,7 +5845,7 @@ class WinCurl3:
             elif btn["id"] == "crowd":
                 text = f"{self._t('Crowd: ')}{self._t(getattr(self, 'crowd_mode', 'ON'))}"
             elif btn["id"] == "holiday":
-                text = f"{self._t('Holiday Pack: ')}{self._t(getattr(self, 'holiday_dlc', 'FULL SANTA'))}"
+                text = f"{self._t('Winter Pack: ')}{self._t(getattr(self, 'holiday_dlc', 'FULL WINTER'))}"
             elif btn["id"] == "master_vol":
                 text = self._t("Volume")
             elif btn["id"] == "hi_res_mode":
@@ -5713,19 +5995,18 @@ class WinCurl3:
                     img = pygame.transform.smoothscale(img, (int(rect.w - 40), int(img.get_height() * scale)))
                 self.canvas.blit(img, img.get_rect(center=rect.center))
                 
-                if getattr(self, "crowd_mode", "ON") == "HOLIDAY LIGHTS":
-                    colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]
+                if getattr(self, "crowd_mode", "ON") in ("NYE LIGHTS", "HOLIDAY LIGHTS"):
                     t = pygame.time.get_ticks() / 300.0
-                    # Draw a mini string of lights across the bottom edge of the button
+                    # Draw a mini string of NYE lights across the bottom edge of the button
                     for i in range(12):
                         x = rect.left + 20 + i * ((rect.w - 40) / 11)
                         y = rect.bottom - 15
-                        color_idx = int((i * 0.5 + t * 2) % 4)
+                        color_idx = int((i * 0.5 + t * 2) % len(NYE_COLORS))
                         if math.sin(t * 3 + i) > 0:
                             bulb_rect = pygame.Rect(int(x) - 4, int(y), 8, 12)
-                            pygame.draw.ellipse(self.canvas, colors[color_idx], bulb_rect)
+                            pygame.draw.ellipse(self.canvas, NYE_COLORS[color_idx], bulb_rect)
                             base_rect = pygame.Rect(int(x) - 2, int(y) - 4, 4, 4)
-                            pygame.draw.rect(self.canvas, (30, 60, 30), base_rect)
+                            pygame.draw.rect(self.canvas, (24, 38, 62), base_rect)
             else:
                 img = self.font.render(text, True, WHITE) if btn["id"] != "fxaa" else self.chat_font.render(text, True, WHITE)
                 if img.get_width() > rect.w - 40:
@@ -5824,13 +6105,15 @@ class WinCurl3:
                             self.fxaa_on = not getattr(self, "fxaa_on", False)
                             self.save_progress()
                         elif b["id"] == "crowd":
-                            modes = ["ON", "OFF", "HOLIDAY LIGHTS"]
+                            modes = ["ON", "OFF", "NYE LIGHTS"]
                             curr = getattr(self, "crowd_mode", "ON")
+                            if curr == "HOLIDAY LIGHTS":
+                                curr = "NYE LIGHTS"
                             self.crowd_mode = modes[(modes.index(curr) + 1) % 3] if curr in modes else "ON"
                             self.save_progress()
 
                         elif b["id"] == "holiday":
-                            curr = getattr(self, "holiday_dlc", "FULL SANTA")
+                            curr = getattr(self, "holiday_dlc", "FULL WINTER")
                             idx = HOLIDAY_DLC_MODES.index(curr) if curr in HOLIDAY_DLC_MODES else 0
                             self.holiday_dlc = HOLIDAY_DLC_MODES[(idx + 1) % len(HOLIDAY_DLC_MODES)]
                             self.apply_holiday_dlc()
@@ -5952,7 +6235,7 @@ class WinCurl3:
                 elif getattr(self, "game_mode", "") == "LOCAL":
                     txt_main = self.font.render(f"{self._t('1V1 SLOT')} {i+1}", True, WHITE)
                 else:
-                    prog = slot_data.get("story", {}).get("current_rink", 0) + 1
+                    prog = min(slot_data.get("story", {}).get("current_rink", 0) + 1, len(STORY_RINKS))
                     txt_main = self.font.render(f"{self._t('SLOT')} {i+1} - {self._t('STORY RINK')} {prog}", True, WHITE)
                 has_save = slot_data.get("saved_match_state") is not None
                 if has_save:
@@ -5980,6 +6263,10 @@ class WinCurl3:
         self.canvas.fill((10, 12, 16))
         self.last_starfield_speed = 1.0
         self.starfield.draw(self.canvas, 1.0, getattr(self, "time_mult", 1.0))
+        if getattr(self, "snow_on", False):
+            if not hasattr(self, "snowfall"):
+                self.snowfall = Snowfall()
+            self.snowfall.draw(self.canvas, getattr(self, "time_mult", 1.0))
         cx = BASE_WIDTH // 2
         lbl_v = self.font_72.render(self._t("STORY PROGRESS"), True, WHITE)
         self.canvas.blit(lbl_v, (cx - lbl_v.get_width() // 2, 70))
@@ -6009,11 +6296,11 @@ class WinCurl3:
         spent_points = sum(getattr(self.story, "stats", {}).values())
         avail_points = max(0, (getattr(self.story, "level", 1) - 1) - spent_points)
         pts_txt = self.font.render(
-            f"LEVEL {getattr(self.story, 'level', 1)} - SKILL POINTS: {avail_points}",
+            f"{self._t('LEVEL')} {getattr(self.story, 'level', 1)} - {self._t('SKILL POINTS')}: {avail_points}",
             True,
             (100, 255, 100) if avail_points > 0 else WHITE,
         )
-        self.canvas.blit(pts_txt, (cx - pts_txt.get_width() // 2, 265))
+        self.canvas.blit(pts_txt, (cx - pts_txt.get_width() // 2, 260))
 
         stat_names = [
             ("power", "LAUNCH POWER", "Increases max throwing velocity"),
@@ -6029,11 +6316,11 @@ class WinCurl3:
 
         if self.app_state != "STORY_DIALOG":
             for i, (k, name, sub) in enumerate(stat_names):
-                y = 300 + i * 100
+                y = 310 + i * 92
                 val = self.story.stats.get(k, 0)
-                lbl = self.font.render(f"{name}: {val}/5", True, WHITE)
+                lbl = self.font.render(f"{self._t(name)}: {val}/5", True, WHITE)
                 self.canvas.blit(lbl, (cx - 280, y))
-                sub_lbl = self.small_font.render(sub, True, (150, 160, 180))
+                sub_lbl = self.small_font.render(self._t(sub), True, (150, 160, 180))
                 self.canvas.blit(sub_lbl, (cx - 280, y + 45))
 
                 btn = pygame.Rect(cx + 150, y - 10, 80, 50)
@@ -6043,11 +6330,20 @@ class WinCurl3:
                 self.canvas.blit(btn_txt, btn_txt.get_rect(center=btn.center))
                 self.btn_upgrades[k] = btn
 
-            txt = self.font.render(f"Rink: {self.story.current_rink + 1} / 8", True, TEAM_YELLOW)
+            rink_label = (
+                f"{self._t('Rink')}: {self.story.current_rink + 1} / {len(STORY_RINKS)}"
+                if self.story.current_rink < len(STORY_RINKS)
+                else self._t("Campaign Complete!")
+            )
+            txt = self.font.render(rink_label, True, TEAM_YELLOW)
             self.canvas.blit(txt, (cx - txt.get_width() // 2, 580))
 
             if self.story.current_rink < len(STORY_RINKS):
-                rink_txt = self.font.render(f"Next: {rink['name']} ({rink['boss']})", True, rink["color"])
+                rink_txt = self.font.render(
+                    f"{self._t('Next')}: {self._t(rink['name'])} ({self._t(rink['boss'])})",
+                    True,
+                    rink["color"],
+                )
                 self.canvas.blit(rink_txt, (cx - rink_txt.get_width() // 2, 640))
 
                 if getattr(self, "saved_match_state", None) and self.saved_match_state.get("game_mode") == "STORY":
@@ -6073,7 +6369,7 @@ class WinCurl3:
                     self.canvas.blit(lbl_btn2, lbl_btn2.get_rect(center=start_btn.center))
             else:
                 txt_win = self.font.render(self._t("YOU BEAT THE GAME!"), True, (100, 255, 100))
-                self.canvas.blit(txt_win, (cx - txt_win.get_width() // 2, 320))
+                self.canvas.blit(txt_win, (cx - txt_win.get_width() // 2, 650))
 
             draw_glass_rect(
                 self.canvas,
@@ -6090,15 +6386,15 @@ class WinCurl3:
 
             self.canvas.blit(self.dark_overlay_200, (0, 0))
 
-            grid_color = (rink["color"][0] // 4 + 20, rink["color"][1] // 4 + 20, rink["color"][2] // 4 + 20)
-            
             offset_x = (pygame.time.get_ticks() / 20.0) % 100
             offset_y = (pygame.time.get_ticks() / 20.0) % 100
-            start_x_base = -200
-            start_y_base = -200
-            
+
             if getattr(self, "_grid_cache_surf", None):
                 self.canvas.blit(self._grid_cache_surf, ((offset_x % 100) - 100, (offset_y % 100) - 100))
+            if getattr(self, "snow_on", False):
+                if not hasattr(self, "snowfall"):
+                    self.snowfall = Snowfall()
+                self.snowfall.draw(self.canvas, getattr(self, "time_mult", 1.0))
 
             dialog_rect = pygame.Rect(cx - 500, BASE_HEIGHT - 350, 1000, 250)
 
@@ -6128,28 +6424,30 @@ class WinCurl3:
             flipped_player = PIXEL_PORTRAIT_CACHE[flipped_player_key]
             draw_shadow(flipped_player, flipped_player_key, px, py)
             self.canvas.blit(flipped_player, (px, py))
+            if getattr(AnimatedCurler, "santa_hat", False):
+                draw_party_hat(self.canvas, px + 105, py + 44, 22, 20)
 
             boss_bob = math.sin(pygame.time.get_ticks() * 0.005 + 2) * 8
             bx, by = dialog_rect.right - 300 + slide_in, dialog_rect.y - 280 + boss_bob
             draw_shadow(boss_surf, boss_name + "_280", bx, by)
             self.canvas.blit(boss_surf, (bx, by))
 
-            boss_lbl = self.font.render(boss_name, True, WHITE)
+            boss_lbl = self.font.render(f"{self._t(boss_name)}  •  {self._t(rink['name'])}", True, WHITE)
             self.canvas.blit(boss_lbl, (dialog_rect.x + 40, dialog_rect.y + 20))
 
             import textwrap
 
-            full_text = rink["intro_dialog"][self.dialog_index]
+            full_text = self._t(rink["intro_dialog"][self.dialog_index])
             chars_to_show = dt_ticks // 5
             typed_text = full_text[:chars_to_show]
 
-            lines = textwrap.wrap(typed_text, width=50)
+            lines = textwrap.wrap(typed_text, width=48)
             for j, line in enumerate(lines):
                 line_lbl = self.font.render(line, True, (220, 220, 220))
                 self.canvas.blit(line_lbl, (dialog_rect.x + 40, dialog_rect.y + 80 + j * 45))
 
             if chars_to_show >= len(full_text) and (pygame.time.get_ticks() % 1000 > 500):
-                tap_lbl = self.small_font.render(f"Tap anywhere...", True, (150, 150, 150))
+                tap_lbl = self.small_font.render(self._t("Tap anywhere..."), True, (150, 150, 150))
                 self.canvas.blit(tap_lbl, (dialog_rect.right - 30 - tap_lbl.get_width(), dialog_rect.bottom - 40))
 
         self.draw_global_ui()
@@ -6368,51 +6666,34 @@ class WinCurl3:
                     boss_name = "Player"
 
                 portrait_surf = get_pixel_portrait(boss_name, (120, 120))
-                self.canvas.blit(portrait_surf, (20, 140 + bob_y))
+                self.canvas.blit(portrait_surf, (20, 154 + bob_y))
+                if not is_evil and getattr(AnimatedCurler, "santa_hat", False):
+                    draw_party_hat(self.canvas, 86, 174 + bob_y, 12, 11)
 
                 rink_idx = min(getattr(self.story, "current_rink", 0), len(STORY_RINKS) - 1) if getattr(self, "story", None) else 0
                 rink = STORY_RINKS[rink_idx]
                 player_taunts = [
                     "Let's clean this up!",
                     "For the environment!",
+                    "Sweeping out the old year!",
+                    "Happy New Year—takeout!",
+                    "Frosty handle, clean shot!",
+                    "Leftover cake fuels victory!",
+                    "Midnight curl precision!",
+                    "Fresh ice, clean sweep!",
+                    "Winter encore strike!",
+                    "Save the winter sheet!",
                     "Recycle that!",
                     "Eco sweep!",
                     "Sustainable curling!",
-                    "I'm carbon neutral!",
-                    "Green energy shot!",
-                    "Biodegradable stone!",
-                    "Compost this!",
-                    "Protect the wildlife!",
-                    "Clear the air!",
-                    "Leave no trace!",
-                    "Save the redwoods!",
-                    "Clean water initiative!",
-                    "Renewable power!",
-                    "Mother Nature sends her regards!",
-                    "Reduce, reuse, curl!",
-                    "Solar powered sweep!",
-                    "Wind farm momentum!",
-                    "Ozone layer defense!",
                     "Zero emissions throw!",
-                    "Organic trajectory!",
-                    "Planting trees, sinking stones!",
-                    "Tidal wave of ice!",
-                    "Earth friendly slide!",
-                    "Geothermal precision!",
-                    "Eco warrior strike!",
-                    "Naturally superior!",
-                    "Conserving momentum!",
-                    "Habitat restored!",
-                    "Clean energy victory!",
-                    "Biomass acceleration!",
-                    "Global cooling!",
-                    "Defending the biosphere!",
+                    "Protect the club!",
                 ]
                 taunts = rink.get("taunts", []) if is_evil else player_taunts
 
                 total_thrown = self.stones_thrown[0] + self.stones_thrown[1]
                 if taunts:
-                    taunt_text = taunts[total_thrown % len(taunts)]
+                    taunt_text = self._t(taunts[total_thrown % len(taunts)])
                     txt = self.small_font.render(taunt_text, True, BLACK)
                     bubble_rect = pygame.Rect(140, 150 + bob_y, txt.get_width() + 20, 40)
                     draw_glass_rect(self.canvas, bubble_rect, (255, 255, 255, 216), border_radius=8, animate_sheen=False)
@@ -6751,20 +7032,29 @@ class WinCurl3:
 
     def draw_story_win(self):
         self.canvas.fill((16, 22, 34))
+        self.starfield.draw(self.canvas, 1.5, getattr(self, "time_mult", 1.0))
+        if getattr(self, "snow_on", False):
+            if not hasattr(self, "snowfall"):
+                self.snowfall = Snowfall()
+            self.snowfall.draw(self.canvas, getattr(self, "time_mult", 1.0))
         cx = BASE_WIDTH // 2
 
         lbl_v = self.font_72.render(self._t("CONGRATULATIONS!"), True, (100, 255, 100))
-        self.canvas.blit(lbl_v, (cx - lbl_v.get_width() // 2, 200))
+        self.canvas.blit(lbl_v, (cx - lbl_v.get_width() // 2, 180))
 
         lbl_sub = self.font.render(self._t("You have defeated all the corporate bosses!"), True, WHITE)
-        self.canvas.blit(lbl_sub, (cx - lbl_sub.get_width() // 2, 300))
+        self.canvas.blit(lbl_sub, (cx - lbl_sub.get_width() // 2, 275))
 
         lbl_sub2 = self.font.render(self._t("The Curling Club is saved!"), True, TEAM_YELLOW)
-        self.canvas.blit(lbl_sub2, (cx - lbl_sub2.get_width() // 2, 350))
+        self.canvas.blit(lbl_sub2, (cx - lbl_sub2.get_width() // 2, 325))
+
+        draw_leftover_cake(self.canvas, cx, 435, scale=1.55, bg=(16, 22, 34))
+        lbl_cake = self.small_font.render(self._t("Reward: One leftover slice of cake."), True, (185, 205, 230))
+        self.canvas.blit(lbl_cake, (cx - lbl_cake.get_width() // 2, 485))
 
         if getattr(self, "frames_elapsed", 0) % 60 < 30:
             lbl_cont = self.font.render(self._t("Click anywhere to continue..."), True, (200, 200, 200))
-            self.canvas.blit(lbl_cont, (cx - lbl_cont.get_width() // 2, 500))
+            self.canvas.blit(lbl_cont, (cx - lbl_cont.get_width() // 2, 560))
 
         self.draw_global_ui()
 
@@ -6775,31 +7065,35 @@ class WinCurl3:
         if not hasattr(self, "credits_y"):
             self.credits_y = BASE_HEIGHT
         credits_text = [
-            "WINCURL",
+            "WINCURL 3",
             "",
-            "A game by",
+            self._t("A game by"),
             "Jason Ivany",
             "&",
             "Antigravity (Google)",
             "",
-            "Game Design & Art Direction",
+            self._t("Game Design & Art Direction"),
             "Jason Ivany",
             "",
-            "Programming & AI Engineering",
+            self._t("Programming & AI Engineering"),
             "Antigravity",
             "",
-            "Original Audio Synthesis",
+            self._t("Original Audio Synthesis"),
             "WinCurlAudioEngine",
             "",
-            "Thanks for playing!",
+            self._t("Recent Milestones"),
+            self._t("Canadian French & Winter Encore"),
+            self._t("Rizon IRC Browser & IBEX Haptics"),
             "",
-            "(Click anywhere to return to menu)",
+            self._t("Thanks for playing!"),
+            "",
+            self._t("(Click anywhere to return to menu)"),
         ]
 
         y_offset = self.credits_y
         for line in credits_text:
             if line:
-                if line in ["WINCURL", "Thanks for playing!"]:
+                if line in ["WINCURL 3", self._t("Thanks for playing!")]:
                     lbl = self.font_72.render(line, True, TEAM_YELLOW)
                 elif line in ["Jason Ivany", "Antigravity (Google)", "Antigravity", "WinCurlAudioEngine"]:
                     lbl = self.font.render(line, True, (100, 255, 100))
@@ -7691,7 +7985,7 @@ class IRCNetworkManager:
                         target = parts[2]
                         msg_content = line.split(" :", 1)[1] if " :" in line else parts[3]
                         if msg_content.startswith("\x01VERSION\x01"):
-                            safe_send(f"NOTICE {sender} :\x01VERSION WinCurl3 Build 130\x01")
+                            safe_send(f"NOTICE {sender} :\x01VERSION WinCurl3 Build 131\x01")
                             continue
                         try:
                             if msg_content.startswith("Z"):

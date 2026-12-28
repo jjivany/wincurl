@@ -1,5 +1,10 @@
 # WinCurl Releases History
 
+## Build 131 — Winter Encore 🥂 ❄️ 🍰
+- **Winter & New Year's Eve Encore:** Keeps the winter snowfall rolling with midnight ice-blue & champagne lights, a menu ball-drop motif, and a celebratory crate intro.
+- **Leftover Slice Homages:** Adds understated leftover cake details to the intro clamshell, stone frost trim, and rink apron—plus a crooked party cone hat and a modest party-horn cheer (`play_cheer`).
+- **Story Mode Refresh:** Restores **The FourElite** (*The War Room*) and debuts **Ashburn** (*Coal Ash Foundry*) for a full 9-rink campaign, updates boss & player dialog to reflect recent features (Canadian French, Rizon IRC Server Browser, Steam Controller IBEX haptics, VOSIM synth, and winter leftovers), and adds French Story Mode localization.
+
 ## Build 127 🇨🇦 ⚜️ 🏒
 
 **Bienvenue à la Build 127 !**
